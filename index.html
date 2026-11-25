@@ -914,6 +914,38 @@ form.aform input:not([type=checkbox]):not([type=radio]), form.aform select { bac
   .tabs .tab .short { display: none; } .tabs .tab .long { display: inline; }
   .tools-menu { display: none; }
 }
+
+/* CV helper */
+.phead.ph-cv { --p1: #D4F2E4; --p2: #FFE3C2; --p3: #1B8A5A; }
+.stepno { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  font-size: .85rem; font-weight: 800; margin-right: 6px; vertical-align: 2px; }
+.stack.tight { gap: 8px; }
+.stack h3 { font-size: .95rem; }
+.pick { display: flex; flex-direction: column; gap: 6px; }
+.pick label.check span { min-width: 0; }
+label.check.consent { align-items: flex-start; background: var(--soft); border-radius: var(--r); padding: 12px 14px; }
+label.check.consent input { margin-top: 2px; }
+.cleaned textarea { font-size: .9rem; }
+.sendpart h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 4px; }
+.sendpart pre { white-space: pre-wrap; word-break: break-word; margin: 0; font-family: inherit; font-size: .9rem; line-height: 1.45; background: var(--sunk);
+  border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; max-height: 260px; overflow: auto; }
+.cv-entry { border: 1px solid var(--line); border-radius: var(--r); padding: 12px; background: var(--bg); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+.row.nowrap { flex-wrap: nowrap; }
+.row.nowrap input { flex: 1; min-width: 0; }
+.askai { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.cvpaper { background: #fff; color: #1a1a1a; border: 1px solid var(--line); border-radius: 6px; padding: 26px 22px; box-shadow: 0 6px 24px rgba(0,0,0,.08);
+  font-size: .86rem; line-height: 1.45; }
+.cvpaper .pn { text-align: center; font-size: 1.45rem; margin: 0; color: #111; }
+.cvpaper .pc { text-align: center; color: #444; font-size: .8rem; margin: 4px 0 6px; word-break: break-word; }
+.cvpaper h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: #142846; border-bottom: 1px solid #96a0af; padding-bottom: 2px; margin: 14px 0 6px; }
+.cvpaper p { margin: 0; }
+.cvpaper .pe { margin-bottom: 7px; }
+.cvpaper .pe-top { display: flex; justify-content: space-between; gap: 10px; }
+.cvpaper .pe-top span, .cvpaper .pd { color: #555; white-space: nowrap; font-size: .8rem; }
+.cvpaper ul { margin: 3px 0 0; padding-left: 18px; }
+.cvpaper li { margin: 1px 0; }
 </style>
 </head>
 <body>
@@ -1144,7 +1176,7 @@ function reset() {
     clubs: [], mine: new Map(), committee: [], feed: [], toCheck: {}, pay: null,
     v3: false, v5: false, v6: false, v7: false, carIndex: 0, postFiles: [], postClub: null, myColours: {}, signups: new Map(), myEvents: [], calMonth: null, calDay: null, post: null, allPosts: false,
     tab: "home", clubFilter: "all", clubSearch: "", perkGroup: "All", perkSearch: "", evView: "upcoming", profileView: null,
-    v8: false, certs: [], certView: "mine",
+    v8: false, certs: [], certView: "mine", vCV: false, cv: null, cvAiOff: false,
     sheet: null, editing: false, formError: "",
     manage: emptyManage(),
     admin: { loaded: false, committee: [], counts: {}, students: null, open: null, error: "" }
@@ -1271,7 +1303,9 @@ async function loadAccount() {
   const probe8 = await sb.from("certificates").select("id").limit(1);
   S.v8 = !probe8.error;
   const probe9 = await sb.from("clubs").select("cover_path").limit(1);
-  S.v9 = !probe9.error;          // club pages: cover photo, logo, about, photos
+  S.v9 = !probe9.error;
+  const probe12 = await sb.from("cv_drafts").select("student_id").limit(1);
+  S.vCV = !probe12.error;        // CV helper (database update 12)          // club pages: cover photo, logo, about, photos
   const [p, a] = await Promise.all([
     sb.from("students").select("*").eq("id", uid).maybeSingle(),
     sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle()
@@ -1500,6 +1534,7 @@ const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>',
+  cv: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="9" r="2.4"/><path d="M8.3 15.2c.8-1.5 2-2.2 3.7-2.2s2.9.7 3.7 2.2M9 18.3h6"/>',
   profile: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ""}</svg>`;
@@ -2746,6 +2781,409 @@ function viewGiveCerts() {
     </div>`;
 }
 
+/* ---------------------------------------------------------------------
+   CV helper (database update 12 + the cv-ai function)
+   The AI only ever gets a cleaned copy: no name, email, phone, student ID, IC, address or profile links.
+   The app adds the student's own details to the finished CV and makes the PDF on the phone.
+   --------------------------------------------------------------------- */
+const LIBS = {
+  pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+  pdfWorker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",
+  docx: "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+  jspdf: "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"
+};
+const libCache = {};
+function loadLib(url) {
+  if (!libCache[url]) libCache[url] = new Promise((resolve, reject) => {
+    const s = document.createElement("script"); s.src = url; s.async = true;
+    s.onload = resolve; s.onerror = () => { delete libCache[url]; reject(new Error("Couldn't load a needed part of the app. Check your internet connection and try again.")); };
+    document.head.appendChild(s);
+  });
+  return libCache[url];
+}
+
+// Removes personal details and says what kinds were removed. The cv-ai function runs the same check again on the server.
+const CV_TAGS = { "[NAME]": "your name", "[EMAIL]": "email addresses", "[PHONE]": "phone numbers", "[STUDENT ID]": "your student ID",
+  "[IC NUMBER]": "IC numbers", "[PROFILE LINK]": "profile links", "[ADDRESS]": "addresses", "[REMOVED]": "birth date or ID lines" };
+function cvScrub(text) {
+  const me = S.profile || {};
+  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let t = String(text || "");
+  const word = (v, tag) => { const s = String(v || "").trim(); if (s.length >= 2) t = t.replace(new RegExp("\\b" + reEsc(s) + "\\b", "gi"), tag); };
+  const full = [me.first_name, me.last_name].filter(Boolean).join(" ");
+  word(full, "[NAME]"); word([me.last_name, me.first_name].filter(Boolean).join(" "), "[NAME]"); word(me.first_name, "[NAME]");
+  full.split(/\s+/).filter((p) => p.length >= 3).forEach((p) => word(p, "[NAME]"));
+  word(me.email, "[EMAIL]"); word(me.student_id, "[STUDENT ID]");
+  t = t.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL]");
+  t = t.replace(/\b\d{6}-?\d{2}-?\d{4}\b/g, "[IC NUMBER]");
+  t = t.replace(/(?:https?:\/\/)?(?:[\w-]+\.)?(?:linkedin\.com|github\.com|facebook\.com|instagram\.com|wa\.me)\/[^\s,;)]+/gi, "[PROFILE LINK]");
+  t = t.replace(/(?:\+|\b)\d[\d\s().-]{7,}\d\b/g, (m) => {
+    const d = m.replace(/\D/g, "");
+    if (d.length < 8 || d.length > 15 || /^(19|20)\d{2}\D+(19|20)\d{2}$/.test(m.trim())) return m;
+    return "[PHONE]";
+  });
+  const pd = String(me.phone || "").replace(/\D/g, "");
+  if (pd.length >= 8) t = t.replace(new RegExp("\\+?[\\d\\s().-]{0,8}" + pd.slice(-8).split("").join("\\D{0,2}"), "g"), "[PHONE]");
+  t = t.replace(/^.*\b(?:Jalan|Jln|Lorong|Taman|Persiaran|Lebuh|No\.\s*\d+|Street|Road|Avenue)\b.*\b\d{5}\b.*$/gim, "[ADDRESS]");
+  t = t.replace(/^.*\b(?:date of birth|d\.o\.b|dob|born on|nric|ic no|passport)\b.*$/gim, "[REMOVED]");
+  t = t.replace(/\[NAME\](?:\s+\[NAME\])+/g, "[NAME]");
+  const found = Object.keys(CV_TAGS).filter((k) => t.includes(k)).map((k) => CV_TAGS[k]);
+  return { text: t, found };
+}
+
+const blankEntry = () => ({ title: "", org: "", dates: "", bullets: [] });
+const CV_SECTIONS = [["experience", "Work experience", "Part-time jobs, internships, volunteering"],
+  ["leadership", "Leadership & activities", "Club roles, events and competitions"],
+  ["projects", "Projects", "Coursework, competitions with something you built, personal projects"]];
+
+function cvRecords() {
+  const ex = new Set(S.cv.excluded);
+  const roles = new Map(S.committee.map((c) => [c.club_id, c.role]));
+  const clubIds = [...new Set([...activeIds(), ...S.committee.map((c) => c.club_id)])].filter((id) => !isOfficial(S.clubs.find((c) => c.id === id)));
+  const clubs = clubIds.map((id) => ({ key: "club:" + id, id, name: clubName(id), role: roles.has(id) ? (roles.get(id) || "Committee member") : "",
+    since: my(id) && my(id).joined_at ? String(new Date(my(id).joined_at).getFullYear()) : "" }));
+  const events = S.myEvents.filter((a) => eventOver(a) && (S.signups.get(a.id) || {}).status !== "pending")
+    .map((a) => ({ key: "event:" + a.id, title: a.title, club: clubName(a.club_id), date: certMonth(isoLocalDay(a.event_start)) }));
+  const certs = [...S.certs].sort((a, b) => String(b.issued_on).localeCompare(String(a.issued_on)))
+    .map((c) => ({ key: "cert:" + c.id, title: c.title, award: c.award || "", issuer: c.source === "club" ? (c.club_name || "") : (c.issuer || ""), date: certMonth(c.issued_on) }));
+  const keep = (r) => !ex.has(r.key);
+  return { clubs, events, certs, picked: { clubs: clubs.filter(keep), events: events.filter(keep), certs: certs.filter(keep) } };
+}
+function cvEducation() {
+  const p = S.profile || {};
+  const studies = [p.major && "Major: " + [p.major, p.major2].filter(Boolean).join(", "), p.minor && "Minor: " + [p.minor, p.minor2].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  return { school: "Monash University Malaysia", degree: p.school ? "Bachelor's degree, " + p.school : "Bachelor's degree", details: [studies, p.year ? "Year " + p.year : ""].filter(Boolean).join(" · "), dates: "", cgpa: "" };
+}
+// What is sent to the cv-ai function. Everything is cleaned here first.
+function cvPayload(mode, instruction) {
+  const c = S.cv, r = cvRecords().picked, p = S.profile || {}, cl = (t) => cvScrub(t).text;
+  if (mode === "revise") {
+    const { contact, education, ...rest } = c.cv;
+    return { mode, target: cl(c.target), instruction: cl(instruction), current: JSON.parse(cl(JSON.stringify(rest))), school: p.school, year: p.year, major: p.major, minor: p.minor };
+  }
+  return { mode: "draft", target: cl(c.target), school: p.school, year: p.year, major: [p.major, p.major2].filter(Boolean).join(", "), minor: [p.minor, p.minor2].filter(Boolean).join(", "),
+    records: { clubs: r.clubs.map(({ name, role, since }) => ({ name, role, since })), events: r.events.map(({ title, club, date }) => ({ title, club, date })),
+      certs: r.certs.map(({ title, award, issuer }) => ({ title, award, issuer })) },
+    experience: cl(c.experience), source_text: cl(c.source) };
+}
+
+function cvEmptyState() {
+  return { loaded: false, error: "", saved: true, step: "start", consent: null, target: "", experience: "", source: "", sourceName: "", sourceFound: [],
+    excluded: [], linkedin: "", cv: null, busyAI: false, aiError: "", left: null, ask: "" };
+}
+async function loadCV() {
+  if (!S.cv) S.cv = cvEmptyState();
+  if (!S.vCV || S.cv.loaded) return;
+  const { data, error } = await sb.from("cv_drafts").select("*").eq("student_id", S.user.id).maybeSingle();
+  if (error) { S.cv.error = friendly(error); return; }
+  Object.assign(S.cv, { loaded: true });
+  if (data) Object.assign(S.cv, { consent: data.consent_at, target: data.target || "", experience: data.experience || "", source: data.source_text || "",
+    linkedin: data.linkedin || "", excluded: data.excluded || [], cv: data.cv || null, step: data.cv ? "edit" : "start" });
+}
+let cvSaveTimer = null;
+function cvDirty() {
+  S.cv.saved = false;
+  const st = document.getElementById("cv-saved"); if (st) st.textContent = "Saving…";
+  clearTimeout(cvSaveTimer); cvSaveTimer = setTimeout(() => saveCV().catch(() => {}), 1200);
+}
+async function saveCV() {
+  clearTimeout(cvSaveTimer);
+  const c = S.cv; if (!S.vCV || !c) return;
+  const { error } = await sb.from("cv_drafts").upsert({ student_id: S.user.id, consent_at: c.consent, target: c.target.slice(0, 120), experience: c.experience.slice(0, 8000),
+    source_text: c.source.slice(0, 20000), linkedin: c.linkedin.slice(0, 200), cv: c.cv, excluded: c.excluded, updated_at: new Date().toISOString() });
+  c.saved = !error;
+  const st = document.getElementById("cv-saved"); if (st) st.textContent = error ? "Not saved. " + friendly(error) : "Saved";
+  if (error) throw error;
+}
+
+// A first draft straight from the app's records, for students who'd rather write it themselves (or when the AI is off).
+function cvFromRecords() {
+  const r = cvRecords().picked;
+  const leadership = r.clubs.map((c) => ({ title: c.role || "Member", org: c.name, dates: c.since ? c.since + " – Present" : "", bullets: [] }));
+  for (const e of r.events) leadership.push({ title: "Participant", org: e.title + (e.club ? " (" + e.club + ")" : ""), dates: e.date, bullets: [] });
+  const lines = S.cv.experience.split(/\n+/).map((l) => l.replace(/^[-•*\s]+/, "").trim()).filter(Boolean);
+  return { summary: "", experience: lines.length ? [{ title: "", org: "", dates: "", bullets: lines }] : [], leadership, projects: [], skills: [] };
+}
+function cvSetDraft(sections) {
+  const old = S.cv.cv || {};
+  S.cv.cv = { ...sections, education: old.education || cvEducation() };
+}
+
+function cvChecks(list, label, empty, fmt) {
+  const ex = new Set(S.cv.excluded);
+  return `<div class="stack tight"><h3>${label}</h3>${list.length ? `<div class="pick">${list.map((r) =>
+    `<label class="check"><input type="checkbox" data-cv-ex="${esc(r.key)}" ${ex.has(r.key) ? "" : "checked"}><span>${fmt(r)}</span></label>`).join("")}</div>`
+    : `<p class="meta">${empty}</p>`}</div>`;
+}
+function cvTargets() {
+  const p = S.profile || {}, f = (p.major || p.school || "").toLowerCase();
+  const base = ["General internship", "Part-time job", "Graduate programme"];
+  const by = /financ|bank|account|actuar|econ/.test(f) ? ["Finance internship", "Banking internship", "Audit internship"]
+    : /data|comput|info|software|it\b/.test(f) ? ["Data analyst internship", "Software engineering internship", "IT support internship"]
+    : /market|business|manage/.test(f) ? ["Marketing internship", "Business analyst internship", "HR internship"]
+    : /science|bio|chem|med|pharm|psych/.test(f) ? ["Research assistant", "Lab internship", "Healthcare internship"]
+    : /engineer/.test(f) ? ["Engineering internship", "Project engineering internship"] : [];
+  return [...by, ...base];
+}
+const consentText = "Your experience will be processed by AI. Your name and contact details are never shared.";
+
+function viewCV() {
+  if (!S.cv) S.cv = cvEmptyState();
+  const c = S.cv;
+  const head = phead({ ico: "doc", title: "My CV", sub: "Turn your clubs, events and certificates into a CV you can send.", img: "success", crew: ["wombat", "quokka"], tone: "cv" });
+  if (!S.vCV) return `${head}<div class="empty">${emptyArt()}<p>${S.isAdmin ? "To turn on the CV helper, run database update 12 (CV helper) in Supabase." : "The CV helper is switched on soon."}</p></div>`;
+  if (c.error) return `${head}<div class="error" role="alert">${esc(c.error)}</div><button class="btn" data-act="cv-retry">Try again</button>`;
+  if (!c.loaded) return `${head}<p class="meta">Loading your CV…</p>`;
+  return head + (c.step === "check" ? cvCheckHtml() : c.step === "edit" ? cvEditHtml() : c.step === "preview" ? cvPreviewHtml() : cvStartHtml());
+}
+
+function cvStartHtml() {
+  const c = S.cv, r = cvRecords();
+  return `<section class="card stack" aria-labelledby="h-cv-1"><h2 id="h-cv-1"><span class="stepno">1</span> What the app already knows</h2>
+      <p class="meta">These go on your CV automatically. Untick anything you'd rather leave off.</p>
+      ${cvChecks(r.clubs, "Clubs", "No clubs yet. Join some in Clubs.", (x) => `<b>${esc(x.name)}</b><small>${x.role ? esc(x.role) : "Member"}${x.since ? " · since " + esc(x.since) : ""}</small>`)}
+      ${cvChecks(r.events, "Events you went to", "No past events yet.", (x) => `<b>${esc(x.title)}</b><small>${esc(x.club)} · ${esc(x.date)}</small>`)}
+      ${cvChecks(r.certs, "Certificates", "No certificates yet. Add them in Certs.", (x) => `<b>${esc(x.title)}</b><small>${[x.award, x.issuer, x.date].filter(Boolean).map(esc).join(" · ")}</small>`)}
+    </section>
+    <section class="card stack" aria-labelledby="h-cv-2"><h2 id="h-cv-2"><span class="stepno">2</span> Add your experience</h2>
+      <p class="meta">Type it in your own words, upload an old CV, or both.</p>
+      <label>In your own words <small>Jobs, volunteering, projects, competitions. Rough notes are fine.</small>
+        <textarea data-cv="experience" rows="6" maxlength="8000" placeholder="e.g. Part-time barista at a café in Sunway, Jan–Dec 2024. Trained 3 new staff. Built a budgeting app in Python for a class project.">${esc(c.experience)}</textarea></label>
+      <label>Old CV <small>PDF, Word (.docx) or text file. Your name, email, phone and other personal details are removed before anything is sent.</small>
+        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
+      <div id="cv-source">${cvSourceHtml()}</div>
+    </section>
+    <section class="card stack" aria-labelledby="h-cv-3"><h2 id="h-cv-3"><span class="stepno">3</span> What's it for?</h2>
+      <label>Job or internship you're aiming for
+        <input data-cv="target" list="cv-targets" maxlength="120" value="${esc(c.target)}" placeholder="e.g. Finance internship" autocomplete="off"></label>
+      <datalist id="cv-targets">${cvTargets().map((t) => `<option value="${esc(t)}">`).join("")}</datalist>
+    </section>
+    ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
+    ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
+    <div class="stack tight">
+      <button class="btn wide" data-act="cv-check">Check what the AI will see</button>
+      <button class="btn quiet wide" data-act="cv-manual">Write it myself instead</button>
+      ${c.cv ? `<button class="btn quiet wide" data-act="cv-step" data-step="edit">Back to my CV</button>` : ""}
+    </div>`;
+}
+function cvSourceHtml() {
+  const c = S.cv;
+  if (!c.source && !c.sourceName) return "";
+  return `<div class="stack tight cleaned">
+    <div class="row between"><b>Cleaned copy${c.sourceName ? " of " + esc(c.sourceName) : ""}</b><button class="btn quiet small" data-act="cv-clear-source">Remove</button></div>
+    ${c.sourceFound.length ? `<p class="meta">Removed: ${c.sourceFound.map(esc).join(", ")}.</p>` : ""}
+    <p class="note">Read it through and delete anything personal that's left, such as a referee's name or your home town. This is the copy the AI gets.</p>
+    <textarea data-cv="source" rows="9" maxlength="20000">${esc(c.source)}</textarea></div>`;
+}
+
+function cvCheckHtml() {
+  const c = S.cv, b = cvPayload("draft"), rec = b.records;
+  const block = (title, body) => body ? `<div class="sendpart"><h3>${title}</h3><pre>${esc(body)}</pre></div>` : "";
+  return `<section class="card stack"><h2>This is everything the AI will get</h2>
+      <p class="note">Your name, email, phone number and student ID aren't in here. The app adds them to the finished CV on your phone.</p>
+      ${block("Aiming for", b.target || "General internship")}
+      ${block("Studies", ["Monash University Malaysia", b.school, b.year && "Year " + b.year, b.major && "Major: " + b.major, b.minor && "Minor: " + b.minor].filter(Boolean).join("\n"))}
+      ${block("Clubs", rec.clubs.map((x) => `${x.name} (${x.role || "member"})`).join("\n"))}
+      ${block("Events", rec.events.map((x) => `${x.title}, ${x.club}, ${x.date}`).join("\n"))}
+      ${block("Certificates", rec.certs.map((x) => [x.title, x.award, x.issuer].filter(Boolean).join(", ")).join("\n"))}
+      ${block("In your own words", b.experience)}
+      ${block("From your old CV", b.source_text)}
+      ${!b.experience && !b.source_text && !rec.clubs.length && !rec.events.length ? `<p class="meta">There isn't much to work with yet. Add some experience in your own words first for a better CV.</p>` : ""}
+    </section>
+    ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
+    <div class="stack tight">
+      <button class="btn wide" data-act="cv-send" ${c.busyAI ? "disabled" : ""}>${c.busyAI ? "Writing your CV…" : "Send to AI and write my CV"}</button>
+      <button class="btn quiet wide" data-act="cv-step" data-step="start">Back</button>
+    </div>`;
+}
+
+function cvEntryHtml(sec, e, i) {
+  const p = `e.${sec}.${i}`;
+  return `<div class="cv-entry stack tight">
+    <div class="two"><label>Role<input data-cv="${p}.title" maxlength="120" value="${esc(e.title)}" placeholder="e.g. Treasurer"></label>
+      <label>Organisation<input data-cv="${p}.org" maxlength="120" value="${esc(e.org)}" placeholder="e.g. Monash Fintech Club"></label></div>
+    <label>Dates<input data-cv="${p}.dates" maxlength="60" value="${esc(e.dates)}" placeholder="e.g. Mar 2025 – Present"></label>
+    <label>Points <small>One per line.</small><textarea data-cv="${p}.bullets" rows="${Math.max(3, e.bullets.length + 1)}" maxlength="1500">${esc(e.bullets.join("\n"))}</textarea></label>
+    <div class="row"><button class="btn quiet small" data-act="cv-del-entry" data-sec="${sec}" data-i="${i}">Remove this</button>
+      ${i > 0 ? `<button class="btn quiet small" data-act="cv-move" data-sec="${sec}" data-i="${i}">Move up</button>` : ""}</div>
+  </div>`;
+}
+function cvEditHtml() {
+  const c = S.cv, v = c.cv, p = S.profile || {}, ed = v.education || cvEducation(), r = cvRecords();
+  const ex = new Set(c.excluded);
+  return `<div class="row between"><p class="meta" id="cv-saved" aria-live="polite">${c.saved ? "Saved" : "Saving…"}</p>
+      <div class="row"><button class="btn quiet small" data-act="cv-step" data-step="start">Change inputs</button><button class="btn quiet small" data-act="cv-ask-reset">Start over</button></div></div>
+    ${S.cvAiOff ? "" : `<section class="card stack askai" aria-labelledby="h-cv-ask"><h2 id="h-cv-ask">Ask the AI to change it</h2>
+      <div class="row">${["Make it shorter", "Sound more professional", "Make it fit " + (c.target || "my target"), "Stronger action verbs"].map((q) =>
+        `<button class="btn ghost small" data-act="cv-revise" data-q="${esc(q)}" ${c.busyAI ? "disabled" : ""}>${esc(q)}</button>`).join("")}</div>
+      <div class="row nowrap"><input data-cv="ask" maxlength="300" value="${esc(c.ask)}" placeholder="Or say what to change…" aria-label="What should the AI change?">
+        <button class="btn small" data-act="cv-revise" ${c.busyAI ? "disabled" : ""}>${c.busyAI ? "Working…" : "Ask"}</button></div>
+      ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
+      ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
+      ${c.left != null ? `<p class="meta">${c.left} AI request${c.left === 1 ? "" : "s"} left today.</p>` : ""}</section>`}
+    <section class="card stack"><h2>Your details</h2>
+      <p class="meta">The app adds these to the PDF. They're never sent to the AI. Change them in Profile.</p>
+      <p><b>${esc(p.first_name)} ${esc(p.last_name)}</b><br><span class="meta">${[p.email, p.phone].filter(Boolean).map(esc).join(" · ")}</span></p>
+      <label>LinkedIn <small>Optional.</small><input data-cv="linkedin" type="url" inputmode="url" maxlength="200" value="${esc(c.linkedin)}" placeholder="linkedin.com/in/…" autocomplete="off"></label>
+    </section>
+    <section class="card stack"><h2>Summary</h2>
+      <textarea data-cv="summary" rows="4" maxlength="700" placeholder="2 to 3 sentences about who you are and what you're looking for.">${esc(v.summary || "")}</textarea></section>
+    <section class="card stack"><h2>Education</h2>
+      <label>University<input data-cv="edu.school" maxlength="120" value="${esc(ed.school)}"></label>
+      <label>Degree<input data-cv="edu.degree" maxlength="160" value="${esc(ed.degree)}" placeholder="e.g. Bachelor of Business and Commerce"></label>
+      <label>Details<input data-cv="edu.details" maxlength="200" value="${esc(ed.details)}"></label>
+      <div class="two"><label>Dates<input data-cv="edu.dates" maxlength="60" value="${esc(ed.dates)}" placeholder="e.g. 2024 – 2027 (expected)"></label>
+        <label>CGPA <small>Optional</small><input data-cv="edu.cgpa" maxlength="20" value="${esc(ed.cgpa)}" placeholder="e.g. 3.6 / 4.0"></label></div></section>
+    ${CV_SECTIONS.map(([k, t, hint]) => `<section class="card stack"><h2>${t}</h2>
+      ${(v[k] || []).length ? v[k].map((e, i) => cvEntryHtml(k, e, i)).join("") : `<p class="meta">${hint}. Nothing here yet.</p>`}
+      <button class="btn quiet small" data-act="cv-add-entry" data-sec="${k}">${icon("plus")} Add</button></section>`).join("")}
+    <section class="card stack"><h2>Certificates</h2>
+      <p class="meta">From your Certs tab. Untick any to leave off this CV.</p>
+      ${r.certs.length ? `<div class="pick">${r.certs.map((x) => `<label class="check"><input type="checkbox" data-cv-ex="${esc(x.key)}" ${ex.has(x.key) ? "" : "checked"}><span><b>${esc(x.title)}</b><small>${[x.award, x.issuer, x.date].filter(Boolean).map(esc).join(" · ")}</small></span></label>`).join("")}</div>`
+        : `<p class="meta">No certificates yet.</p>`}</section>
+    <section class="card stack"><h2>Skills</h2>
+      <label>Separate with commas<input data-cv="skills" maxlength="600" value="${esc((v.skills || []).join(", "))}" placeholder="e.g. Excel, Python, Public speaking"></label></section>
+    <button class="btn wide" data-act="cv-step" data-step="preview">Preview and download</button>`;
+}
+
+// One CV, used for both the on-screen preview and the PDF.
+function cvDoc() {
+  const c = S.cv, v = c.cv || {}, p = S.profile || {}, ed = v.education || cvEducation();
+  const certs = cvRecords().picked.certs;
+  const has = (e) => e.title || e.org || (e.bullets || []).length;
+  return {
+    name: [p.first_name, p.last_name].filter(Boolean).join(" "),
+    contact: [p.email, p.phone, c.linkedin.replace(/^https?:\/\/(www\.)?/, "")].filter(Boolean),
+    summary: (v.summary || "").trim(),
+    education: ed,
+    sections: CV_SECTIONS.map(([k, t]) => [t, (v[k] || []).filter(has)]).filter(([, l]) => l.length),
+    certs, skills: (v.skills || []).filter(Boolean)
+  };
+}
+function cvPreviewHtml() {
+  const d = cvDoc();
+  const entry = (e) => `<div class="pe"><div class="pe-top"><b>${esc(e.title)}${e.title && e.org ? ", " : ""}${e.org ? `<i>${esc(e.org)}</i>` : ""}</b><span>${esc(e.dates)}</span></div>
+    ${e.bullets.length ? `<ul>${e.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div>`;
+  return `<div class="cvpaper" aria-label="Preview of your CV">
+      <h2 class="pn">${esc(d.name)}</h2><p class="pc">${d.contact.map(esc).join(" · ")}</p>
+      ${d.summary ? `<h3>Profile</h3><p>${esc(d.summary)}</p>` : ""}
+      <h3>Education</h3><div class="pe"><div class="pe-top"><b>${esc(d.education.school)}</b><span>${esc(d.education.dates)}</span></div>
+        <p>${esc(d.education.degree)}</p>${d.education.details ? `<p>${esc(d.education.details)}</p>` : ""}${d.education.cgpa ? `<p>CGPA: ${esc(d.education.cgpa)}</p>` : ""}</div>
+      ${d.sections.map(([t, l]) => `<h3>${t}</h3>${l.map(entry).join("")}`).join("")}
+      ${d.certs.length ? `<h3>Certificates</h3><ul>${d.certs.map((x) => `<li><b>${esc(x.title)}</b>${x.award ? " (" + esc(x.award) + ")" : ""}${x.issuer ? ", " + esc(x.issuer) : ""} <span class="pd">${esc(x.date)}</span></li>`).join("")}</ul>` : ""}
+      ${d.skills.length ? `<h3>Skills</h3><p>${d.skills.map(esc).join(" · ")}</p>` : ""}
+    </div>
+    <div class="stack tight"><button class="btn wide" data-act="cv-pdf">${icon("download")} Download PDF</button>
+      <button class="btn quiet wide" data-act="cv-step" data-step="edit">Back to editing</button></div>`;
+}
+
+// PDF made on the phone with jsPDF: plain text, so job sites can read it.
+const pdfSafe = (s) => String(s || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-")
+  .replace(/…/g, "...").replace(/·/g, "|").replace(/[^\x00-\xFF]/g, "");
+async function cvMakePdf() {
+  await loadLib(LIBS.jspdf);
+  const { jsPDF } = window.jspdf;
+  const d = cvDoc(), doc = new jsPDF({ unit: "mm", format: "a4" });
+  const L = 18, R = 192, W = R - L, BOTTOM = 282;
+  let y = 20;
+  const room = (h) => { if (y + h > BOTTOM) { doc.addPage(); y = 18; } };
+  const text = (s, size, style = "normal", x = L, width = W) => {
+    doc.setFont("helvetica", style); doc.setFontSize(size);
+    const lines = doc.splitTextToSize(pdfSafe(s), width), lh = size * 0.42;
+    for (const ln of lines) { room(lh); doc.text(ln, x, y); y += lh; }
+  };
+  const heading = (t) => { y += 3; room(10); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(20, 40, 70); doc.text(t.toUpperCase(), L, y);
+    y += 1.6; doc.setDrawColor(150, 160, 175); doc.setLineWidth(0.3); doc.line(L, y, R, y); y += 4.6; doc.setTextColor(20, 20, 20); };
+  const bullet = (s) => { doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    const lines = doc.splitTextToSize(pdfSafe(s), W - 5);
+    lines.forEach((ln, i) => { room(4.3); if (i === 0) doc.circle(L + 1.4, y - 1.1, 0.55, "F"); doc.text(ln, L + 4.5, y); y += 4.3; }); };
+  const topLine = (left, right) => { doc.setFontSize(10.5); room(5);
+    doc.setFont("helvetica", "normal"); const rw = right ? doc.getTextWidth(pdfSafe(right)) : 0;
+    if (right) doc.text(pdfSafe(right), R, y, { align: "right" });
+    doc.setFont("helvetica", "bold"); const lines = doc.splitTextToSize(pdfSafe(left), W - rw - 4);
+    lines.forEach((ln) => { room(4.6); doc.text(ln, L, y); y += 4.6; }); };
+
+  doc.setTextColor(20, 20, 20);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.text(pdfSafe(d.name), 105, y, { align: "center" }); y += 6.5;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.text(pdfSafe(d.contact.join("  |  ")), 105, y, { align: "center" }); y += 3;
+  if (d.summary) { heading("Profile"); text(d.summary, 10); }
+  heading("Education");
+  topLine(d.education.school, d.education.dates);
+  text(d.education.degree, 10);
+  if (d.education.details) text(d.education.details, 10);
+  if (d.education.cgpa) text("CGPA: " + d.education.cgpa, 10);
+  for (const [t, list] of d.sections) {
+    heading(t);
+    list.forEach((e, i) => { if (i) y += 1.8; topLine([e.title, e.org].filter(Boolean).join(", "), e.dates); e.bullets.forEach(bullet); });
+  }
+  if (d.certs.length) { heading("Certificates"); d.certs.forEach((x) => bullet(`${x.title}${x.award ? " (" + x.award + ")" : ""}${x.issuer ? ", " + x.issuer : ""}, ${x.date}`)); }
+  if (d.skills.length) { heading("Skills"); text(d.skills.join(", "), 10); }
+  const file = (d.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "My") + "_CV.pdf";
+  return { blob: doc.output("blob"), file };
+}
+
+// Reading an old CV: text only. The file itself is never uploaded.
+async function cvReadFile(file) {
+  if (!file) return "";
+  if (file.size > 5 * 1024 * 1024) throw new Error("That file is over 5 MB. Try a smaller PDF or Word file.");
+  const name = file.name.toLowerCase();
+  if (/\.txt$/.test(name) || file.type === "text/plain") return file.text();
+  if (/\.docx$/.test(name)) {
+    await loadLib(LIBS.docx);
+    const r = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    return r.value;
+  }
+  if (/\.pdf$/.test(name) || file.type === "application/pdf") {
+    await loadLib(LIBS.pdf);
+    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
+    const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    let out = "";
+    for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) {
+      const tc = await (await pdf.getPage(i)).getTextContent();
+      for (const it of tc.items) out += it.str + (it.hasEOL ? "\n" : " ");
+      out += "\n";
+    }
+    return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  }
+  if (/\.doc$/.test(name)) throw new Error("Old Word (.doc) files can't be read. Save it as .docx or PDF first.");
+  throw new Error("Choose a PDF, Word (.docx) or text file.");
+}
+
+function cvAiErrorText(code) {
+  if (code === "ai_not_set_up") return "The AI helper isn't switched on yet. You can still build your CV yourself.";
+  if (code === "daily_limit") return "You've used all of today's AI requests. Try again tomorrow, or keep editing yourself.";
+  if (code === "not_signed_in") return "Your login has expired. Log out and in again.";
+  return "The AI couldn't answer just now. Try again in a minute.";
+}
+async function cvCallAI(body) {
+  const { data, error } = await sb.functions.invoke("cv-ai", { body });
+  if (!error) return data;
+  let code = "";
+  try { code = (await error.context.json()).error; } catch (e) {}
+  const err = new Error(cvAiErrorText(code)); err.code = code; throw err;
+}
+function cvNeedConsent() {
+  const c = S.cv;
+  if (c.consent) return false;
+  const box = document.getElementById("cv-consent");
+  if (box && box.checked) { c.consent = new Date().toISOString(); return false; }
+  c.aiError = "Tick the box to agree before using the AI."; return true;
+}
+// Keeps what students type in S.cv without redrawing the page.
+function cvInput(el) {
+  const c = S.cv, path = el.dataset.cv, val = el.value;
+  if (["experience", "source", "target", "linkedin", "ask"].includes(path)) { c[path] = val; if (path !== "ask") cvDirty(); return; }
+  if (!c.cv) return;
+  if (path === "summary") c.cv.summary = val;
+  else if (path === "skills") c.cv.skills = val.split(",").map((s) => s.trim()).filter(Boolean);
+  else if (path.startsWith("edu.")) { c.cv.education = { ...(c.cv.education || cvEducation()), [path.slice(4)]: val }; }
+  else if (path.startsWith("e.")) {
+    const [, sec, i, field] = path.split("."), e = c.cv[sec][Number(i)];
+    if (e) e[field] = field === "bullets" ? val.split("\n").map((s) => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean) : val;
+  }
+  cvDirty();
+}
+
 function viewProfile() {
   if (S.editing || S.profileView === "settings") return viewSettings();
   const p = S.profile;
@@ -2933,6 +3371,10 @@ function viewSheet() {
     body = `<h2>Remove this certificate from ${esc(s.name)}?</h2>
       <p class="lead">It disappears from their Certificates tab. You can give it again later.</p>
       ${err}<button class="btn danger wide" data-act="revoke-cert" data-id="${s.id}">Remove</button>`;
+  } else if (s.type === "cv-reset") {
+    body = `<h2>Start your CV again?</h2>
+      <p class="lead">This deletes your saved CV draft, what you typed and the cleaned copy of your old CV. Your clubs and certificates stay.</p>
+      ${err}<button class="btn danger wide" data-act="cv-reset">Delete and start again</button>`;
   } else if (s.type === "password") {
     body = `<h2>Change your password</h2>${newPasswordForm(err)}`;
   } else if (s.type === "reject") {
@@ -2983,18 +3425,18 @@ function render() {
 
   // Phone: Home, Clubs, Events, Perks, Certs, Profile. Committee tools (Post, Manage, Admin) live in Profile on a phone
   // and in the sidebar on a computer.
-  const tabs = [["home", "Home"], ["clubs", "Clubs"], ["events", "Events"], ["perks", "Perks"], ["certs", "Certs"]];
+  const tabs = [["home", "Home"], ["clubs", "Clubs"], ["events", "Events"], ["perks", "Perks"], ["certs", "Certs"], ["cv", "CV"]];
   const waiting = Object.values(S.toCheck).reduce((a, b) => a + b, 0);
   if (S.committee.length || S.isAdmin) tabs.push(["post", "Post"]);
   if (S.committee.length) tabs.push(["manage", waiting ? `Manage (${waiting})` : "Manage"]);
   if (S.isAdmin) tabs.push(["admin", "Admin"]);
   tabs.push(["profile", waiting ? `Profile (${waiting})` : "Profile"]);
   const TOOLS = ["post", "manage", "admin"];
-  const view = (S.pay ? viewPay : S.post ? viewPost : { home: viewHome, clubs: viewClubs, events: viewEvents, post: viewPostTab, manage: viewManage, admin: viewAdmin, perks: viewPerks, certs: viewCerts, profile: viewProfile }[S.tab])();
+  const view = (S.pay ? viewPay : S.post ? viewPost : { home: viewHome, clubs: viewClubs, events: viewEvents, post: viewPostTab, manage: viewManage, admin: viewAdmin, perks: viewPerks, certs: viewCerts, cv: viewCV, profile: viewProfile }[S.tab])();
   const onHero = false;
   const cur = (k) => S.tab === k || (k === "profile" && TOOLS.includes(S.tab));
   const meIni = ((S.profile.first_name || "")[0] || "") + ((S.profile.last_name || "")[0] || "");
-  const narrow = S.pay || S.post || S.tab === "post" || (S.tab === "profile" && (S.editing || S.profileView === "settings")) || (S.tab === "clubs" && S.clubPage != null);
+  const narrow = S.pay || S.post || S.tab === "post" || (S.tab === "profile" && (S.editing || S.profileView === "settings")) || (S.tab === "clubs" && S.clubPage != null) || S.tab === "cv";
   app.className = "shell";
   app.innerHTML = `<header class="topbar${onHero ? " hero-mode on-hero" : ""}">${brand}<button class="me" data-act="tab" data-tab="profile" aria-label="Your profile, ${esc(S.profile.email)}">${esc(meIni.toUpperCase() || "ME")}</button></header>
     <main${narrow ? ' class="narrow"' : ""}>${view}</main>
@@ -3130,6 +3572,11 @@ function goTab(tab) {
     S.manage = emptyManage();
   }
   if (tab === "admin") { render(); loadData().then(loadAdmin).catch((e) => toast(friendly(e))); return; }
+  if (tab === "cv") {
+    if (!S.cv) S.cv = cvEmptyState();
+    loadCV().then(() => { if (S.tab === "cv" && !S.sheet) render(); }).catch((e) => { S.cv.error = friendly(e); render(); });
+    if (S.v8) loadCerts().catch(() => {});
+  }
   if (tab === "certs" && S.v8) loadCerts().then(() => { if (S.tab === "certs" && !S.sheet) render(); }).catch(() => {});
   render(); window.scrollTo(0, 0);
   // Pick up anything that changed since the page was opened (new clubs, fees, announcements).
@@ -3143,6 +3590,73 @@ function goTab(tab) {
 
 const actions = {
   "tab": (d) => goTab(d.tab),
+  "cv-retry": () => { S.cv = null; goTab("cv"); },
+  "cv-step": async (d) => {
+    const c = S.cv;
+    if (d.step === "edit" && !c.cv) cvSetDraft(cvFromRecords());
+    c.step = d.step; c.aiError = ""; render(); window.scrollTo(0, 0);
+    if (!c.saved) saveCV().catch(() => {});
+  },
+  "cv-check": () => {
+    const c = S.cv;
+    if (cvNeedConsent()) { render(); return; }
+    c.aiError = ""; c.step = "check"; cvDirty(); render(); window.scrollTo(0, 0);
+  },
+  "cv-manual": () => {
+    const c = S.cv;
+    if (!c.cv) cvSetDraft(cvFromRecords());
+    c.step = "edit"; c.aiError = ""; cvDirty(); render(); window.scrollTo(0, 0);
+  },
+  "cv-send": async () => {
+    const c = S.cv;
+    if (c.busyAI) return;
+    c.busyAI = true; c.aiError = ""; render();
+    try {
+      const res = await cvCallAI(cvPayload("draft"));
+      cvSetDraft(res.cv); c.left = res.left; c.step = "edit";
+      await saveCV().catch(() => {});
+      toast("Your CV is ready. Check it through.");
+    } catch (err) {
+      c.aiError = err.message;
+      if (err.code === "ai_not_set_up") S.cvAiOff = true;
+    }
+    c.busyAI = false; render(); window.scrollTo(0, 0);
+  },
+  "cv-revise": async (d) => {
+    const c = S.cv, ask = (d.q || c.ask || "").trim();
+    if (c.busyAI || !c.cv) return;
+    if (!ask) { c.aiError = "Say what you'd like changed, or tap one of the buttons."; render(); return; }
+    if (cvNeedConsent()) { render(); return; }
+    c.busyAI = true; c.aiError = ""; render();
+    try {
+      const res = await cvCallAI(cvPayload("revise", ask));
+      cvSetDraft(res.cv); c.left = res.left; c.ask = "";
+      await saveCV().catch(() => {});
+      toast("Changed. Read it through.");
+    } catch (err) {
+      c.aiError = err.message;
+      if (err.code === "ai_not_set_up") S.cvAiOff = true;
+    }
+    c.busyAI = false; render();
+  },
+  "cv-add-entry": (d) => { const v = S.cv.cv; v[d.sec] = [...(v[d.sec] || []), blankEntry()]; cvDirty(); render(); },
+  "cv-del-entry": (d) => { const v = S.cv.cv; v[d.sec].splice(Number(d.i), 1); cvDirty(); render(); },
+  "cv-move": (d) => { const l = S.cv.cv[d.sec], i = Number(d.i); [l[i - 1], l[i]] = [l[i], l[i - 1]]; cvDirty(); render(); },
+  "cv-clear-source": () => { Object.assign(S.cv, { source: "", sourceName: "", sourceFound: [] }); cvDirty(); const box = document.getElementById("cv-source"); if (box) box.innerHTML = ""; const f = document.getElementById("cv-file"); if (f) f.value = ""; },
+  "cv-ask-reset": () => { S.sheet = { type: "cv-reset" }; renderSheet(); },
+  "cv-reset": (d, btn) => busy(btn, async () => {
+    const { error } = await sb.from("cv_drafts").delete().eq("student_id", S.user.id);
+    if (error) { S.sheet.error = friendly(error); renderSheet(); return; }
+    clearTimeout(cvSaveTimer);
+    S.cv = { ...cvEmptyState(), loaded: true }; S.sheet = null; renderSheet(); render(); window.scrollTo(0, 0);
+  }),
+  "cv-pdf": (d, btn) => busy(btn, async () => {
+    const { blob, file } = await cvMakePdf();
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast("PDF downloaded");
+  }),
   "go-post": (d) => { goTab("post"); S.postClub = Number(d.club); render(); },
   "reload": () => location.reload(),
   "auth-view": (d) => { S.authView = d.view; S.authError = ""; render(); },
@@ -3744,6 +4258,31 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", async (e) => {
   const el = e.target;
   const byId = (id) => document.getElementById(id);
+  if (el.dataset && el.dataset.cvEx && S.cv) {                // tick or untick a club, event or certificate for the CV
+    const k = el.dataset.cvEx, set = new Set(S.cv.excluded);
+    if (el.checked) set.delete(k); else set.add(k);
+    S.cv.excluded = [...set];
+    document.querySelectorAll(`[data-cv-ex="${CSS.escape(k)}"]`).forEach((b) => { b.checked = el.checked; });
+    cvDirty(); return;
+  }
+  if (el.id === "cv-consent" && S.cv) { S.cv.consent = el.checked ? new Date().toISOString() : null; if (el.checked) { S.cv.aiError = ""; cvDirty(); } return; }
+  if (el.id === "cv-file" && S.cv) {
+    const c = S.cv, box = byId("cv-source"), file = el.files[0];
+    if (!file) return;
+    if (box) box.innerHTML = `<p class="meta">Reading ${esc(file.name)}…</p>`;
+    try {
+      const raw = (await cvReadFile(file)).trim();
+      if (raw.replace(/\s/g, "").length < 40) throw new Error("No text could be read from that file. It may be a scanned picture. Type your experience in your own words instead.");
+      const r = cvScrub(raw);
+      Object.assign(c, { source: r.text.slice(0, 20000), sourceName: file.name, sourceFound: r.found });
+      cvDirty();
+      if (box) box.innerHTML = cvSourceHtml();
+    } catch (err) {
+      el.value = "";
+      if (box) box.innerHTML = (c.source ? cvSourceHtml() : "") + `<div class="error" role="alert">${esc(err.message)}</div>`;
+    }
+    return;
+  }
   if (el.id === "f-school") {                       // a different school has different majors and minors
     for (const kind of courseKinds()) {
       byId("f-" + kind).innerHTML = courseOptions(kind, el.value, "").html;
@@ -3820,6 +4359,7 @@ document.addEventListener("change", async (e) => {
   }
 });
 document.addEventListener("input", (e) => {
+  if (e.target.dataset && e.target.dataset.cv && S.cv) { cvInput(e.target); return; }
   if (e.target.id === "perk-search") {
     S.perkSearch = e.target.value;
     document.getElementById("perk-list").innerHTML = perkListHtml();
