@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clubs demo</title>
+<title>Monash UniBase</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006DAE'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FFFFFF'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23006DAE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -960,7 +960,7 @@ label.check.consent input { margin-top: 2px; }
 const CONFIG = {
   SUPABASE_URL: "https://ugzsgqkidpairnvsjqdx.supabase.co",
   SUPABASE_KEY: "sb_publishable_DMmDPbLperEMxd_yH28pMA_wD1jDhRb",   // publishable key only. Never the secret key.
-  APP_NAME: "Clubs",
+  APP_NAME: "Monash UniBase",
   // PICTURES: mascots and the campus photo live in an "images" folder next to index.html.
   // A picture that isn't there yet is simply left out. Names the app looks for:
   //   images/welcome.png       (sign-in screen)          images/home-banner.png  (blue banner on Home)
@@ -1047,7 +1047,7 @@ const CONFIG = {
   // logo = the picture on its tile (a name from PERK_LOGOS, or an image address).
   // site = the paper's own website; without a logo, the tile loads that site's official icon.
   // If neither works, the tile shows "short" in a colour.
-  PERK_GROUPS: ["All", "News", "Apps and tools", "Discounts"],
+  PERK_GROUPS: ["All", "News", "Apps and tools"],  // "Discounts" appears by itself once DISCOUNTS below has a deal in it
   // DISCOUNTS: student deals, shown under Perks → Discounts. Only add deals you have confirmed.
   // Copy this line, remove the two slashes at the start, and fill it in:
   // { section: "Food & Drink", short: "BJ", site: "boostjuice.com.my", name: "10% off at Boost Juice", note: "Show your Monash student ID", url: "https://www.boostjuice.com.my/" },
@@ -2614,8 +2614,8 @@ function perkListHtml() {
 }
 function viewPerks() {
   const n = savedPerks().size;
-  const groups = [...CONFIG.PERK_GROUPS, ...(n ? ["Saved"] : [])];
-  return `${phead({ ico: "crown", title: "Perks", sub: "Exclusive discounts &amp; benefits for Monash students. 💙", img: "perks", crew: ["echidna", "sugar-glider"], tone: "perks" })}
+  const groups = [...CONFIG.PERK_GROUPS, ...((CONFIG.DISCOUNTS || []).length ? ["Discounts"] : []), ...(n ? ["Saved"] : [])];
+  return `${phead({ ico: "crown", title: "Perks", sub: "Free news, apps and tools that come with your Monash account. 💙", img: "perks", crew: ["echidna", "sugar-glider"], tone: "perks" })}
     <input id="perk-search" type="search" placeholder="Search perks, e.g. WSJ" aria-label="Search perks" value="${esc(S.perkSearch)}">
     <div class="fchips" role="group" aria-label="Which perks to show">${groups.map((g) =>
       `<button class="fchip" data-act="perk-group" data-group="${esc(g)}" aria-pressed="${S.perkGroup === g}">${g === "Saved" ? "Saved (" + n + ")" : esc(g)}</button>`).join("")}</div>
