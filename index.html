@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monash UniBase</title>
+<title>Clubs demo</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006DAE'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FFFFFF'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23006DAE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -960,7 +960,7 @@ label.check.consent input { margin-top: 2px; }
 const CONFIG = {
   SUPABASE_URL: "https://ugzsgqkidpairnvsjqdx.supabase.co",
   SUPABASE_KEY: "sb_publishable_DMmDPbLperEMxd_yH28pMA_wD1jDhRb",   // publishable key only. Never the secret key.
-  APP_NAME: "Monash UniBase",
+  APP_NAME: "Clubs",
   // PICTURES: mascots and the campus photo live in an "images" folder next to index.html.
   // A picture that isn't there yet is simply left out. Names the app looks for:
   //   images/welcome.png       (sign-in screen)          images/home-banner.png  (blue banner on Home)
@@ -1047,7 +1047,7 @@ const CONFIG = {
   // logo = the picture on its tile (a name from PERK_LOGOS, or an image address).
   // site = the paper's own website; without a logo, the tile loads that site's official icon.
   // If neither works, the tile shows "short" in a colour.
-  PERK_GROUPS: ["All", "News", "Apps and tools"],  // "Discounts" appears by itself once DISCOUNTS below has a deal in it
+  PERK_GROUPS: ["All", "News", "Apps and tools", "Discounts"],
   // DISCOUNTS: student deals, shown under Perks → Discounts. Only add deals you have confirmed.
   // Copy this line, remove the two slashes at the start, and fill it in:
   // { section: "Food & Drink", short: "BJ", site: "boostjuice.com.my", name: "10% off at Boost Juice", note: "Show your Monash student ID", url: "https://www.boostjuice.com.my/" },
@@ -2614,8 +2614,8 @@ function perkListHtml() {
 }
 function viewPerks() {
   const n = savedPerks().size;
-  const groups = [...CONFIG.PERK_GROUPS, ...((CONFIG.DISCOUNTS || []).length ? ["Discounts"] : []), ...(n ? ["Saved"] : [])];
-  return `${phead({ ico: "crown", title: "Perks", sub: "Free news, apps and tools that come with your Monash account. 💙", img: "perks", crew: ["echidna", "sugar-glider"], tone: "perks" })}
+  const groups = [...CONFIG.PERK_GROUPS, ...(n ? ["Saved"] : [])];
+  return `${phead({ ico: "crown", title: "Perks", sub: "Exclusive discounts &amp; benefits for Monash students. 💙", img: "perks", crew: ["echidna", "sugar-glider"], tone: "perks" })}
     <input id="perk-search" type="search" placeholder="Search perks, e.g. WSJ" aria-label="Search perks" value="${esc(S.perkSearch)}">
     <div class="fchips" role="group" aria-label="Which perks to show">${groups.map((g) =>
       `<button class="fchip" data-act="perk-group" data-group="${esc(g)}" aria-pressed="${S.perkGroup === g}">${g === "Saved" ? "Saved (" + n + ")" : esc(g)}</button>`).join("")}</div>
@@ -2859,9 +2859,9 @@ function cvPayload(mode, instruction) {
   const c = S.cv, r = cvRecords().picked, p = S.profile || {}, cl = (t) => cvScrub(t).text;
   if (mode === "revise") {
     const { contact, education, ...rest } = c.cv;
-    return { mode, target: cl(c.target), instruction: cl(instruction), current: JSON.parse(cl(JSON.stringify(rest))), school: p.school, year: p.year, major: p.major, minor: p.minor };
+    return { mode, target: cl(c.target), notes: cl(c.notes), instruction: cl(instruction), current: JSON.parse(cl(JSON.stringify(rest))), school: p.school, year: p.year, major: p.major, minor: p.minor };
   }
-  return { mode: "draft", target: cl(c.target), school: p.school, year: p.year, major: [p.major, p.major2].filter(Boolean).join(", "), minor: [p.minor, p.minor2].filter(Boolean).join(", "),
+  return { mode: "draft", target: cl(c.target), notes: cl(c.notes), school: p.school, year: p.year, major: [p.major, p.major2].filter(Boolean).join(", "), minor: [p.minor, p.minor2].filter(Boolean).join(", "),
     records: { clubs: r.clubs.map(({ name, role, since }) => ({ name, role, since })), events: r.events.map(({ title, club, date }) => ({ title, club, date })),
       certs: r.certs.map(({ title, award, issuer }) => ({ title, award, issuer })) },
     experience: cl(c.experience), source_text: cl(c.source) };
@@ -2869,7 +2869,7 @@ function cvPayload(mode, instruction) {
 
 function cvEmptyState() {
   return { loaded: false, error: "", saved: true, step: "start", consent: null, target: "", experience: "", source: "", sourceName: "", sourceFound: [],
-    excluded: [], linkedin: "", cv: null, busyAI: false, aiError: "", left: null, ask: "" };
+    excluded: [], linkedin: "", notes: "", cv: null, busyAI: false, aiError: "", left: null, ask: "" };
 }
 async function loadCV() {
   if (!S.cv) S.cv = cvEmptyState();
@@ -2878,7 +2878,7 @@ async function loadCV() {
   if (error) { S.cv.error = friendly(error); return; }
   Object.assign(S.cv, { loaded: true });
   if (data) Object.assign(S.cv, { consent: data.consent_at, target: data.target || "", experience: data.experience || "", source: data.source_text || "",
-    linkedin: data.linkedin || "", excluded: data.excluded || [], cv: data.cv || null, step: data.cv ? "edit" : "start" });
+    linkedin: data.linkedin || "", notes: data.notes || "", excluded: data.excluded || [], cv: data.cv || null, step: data.cv ? "edit" : "start" });
 }
 let cvSaveTimer = null;
 function cvDirty() {
@@ -2890,7 +2890,7 @@ async function saveCV() {
   clearTimeout(cvSaveTimer);
   const c = S.cv; if (!S.vCV || !c) return;
   const { error } = await sb.from("cv_drafts").upsert({ student_id: S.user.id, consent_at: c.consent, target: c.target.slice(0, 120), experience: c.experience.slice(0, 8000),
-    source_text: c.source.slice(0, 20000), linkedin: c.linkedin.slice(0, 200), cv: c.cv, excluded: c.excluded, updated_at: new Date().toISOString() });
+    source_text: c.source.slice(0, 20000), linkedin: c.linkedin.slice(0, 200), notes: c.notes.slice(0, 1000), cv: c.cv, excluded: c.excluded, updated_at: new Date().toISOString() });
   c.saved = !error;
   const st = document.getElementById("cv-saved"); if (st) st.textContent = error ? "Not saved. " + friendly(error) : "Saved";
   if (error) throw error;
@@ -2902,7 +2902,7 @@ function cvFromRecords() {
   const leadership = r.clubs.map((c) => ({ title: c.role || "Member", org: c.name, dates: c.since ? c.since + " – Present" : "", bullets: [] }));
   for (const e of r.events) leadership.push({ title: "Participant", org: e.title + (e.club ? " (" + e.club + ")" : ""), dates: e.date, bullets: [] });
   const lines = S.cv.experience.split(/\n+/).map((l) => l.replace(/^[-•*\s]+/, "").trim()).filter(Boolean);
-  return { summary: "", experience: lines.length ? [{ title: "", org: "", dates: "", bullets: lines }] : [], leadership, projects: [], skills: [] };
+  return { summary: "", experience: lines.length ? [{ title: "", org: "", dates: "", bullets: lines }] : [], leadership, projects: [], skills: [], extra: [] };
 }
 function cvSetDraft(sections) {
   const old = S.cv.cv || {};
@@ -2953,9 +2953,11 @@ function cvStartHtml() {
         <input type="file" id="cv-file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
       <div id="cv-source">${cvSourceHtml()}</div>
     </section>
-    <section class="card stack" aria-labelledby="h-cv-3"><h2 id="h-cv-3"><span class="stepno">3</span> What's it for?</h2>
+    <section class="card stack" aria-labelledby="h-cv-3"><h2 id="h-cv-3"><span class="stepno">3</span> What's it for, and any special requests?</h2>
       <label>Job or internship you're aiming for
         <input data-cv="target" list="cv-targets" maxlength="120" value="${esc(c.target)}" placeholder="e.g. Finance internship" autocomplete="off"></label>
+      <label>Notes for the AI <small>Optional. Special requests or things the AI should know, e.g. "I can only work 2 days a week because of classes", "Keep it to one page", "Put my Allianz job first".</small>
+        <textarea data-cv="notes" rows="3" maxlength="1000" placeholder="e.g. Available 2 days a week during the semester, full-time in the holidays.">${esc(c.notes)}</textarea></label>
       <datalist id="cv-targets">${cvTargets().map((t) => `<option value="${esc(t)}">`).join("")}</datalist>
     </section>
     ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
@@ -2982,6 +2984,7 @@ function cvCheckHtml() {
   return `<section class="card stack"><h2>This is everything the AI will get</h2>
       <p class="note">Your name, email, phone number and student ID aren't in here. The app adds them to the finished CV on your phone.</p>
       ${block("Aiming for", b.target || "General internship")}
+      ${block("Your notes for the AI", b.notes)}
       ${block("Studies", ["Monash University Malaysia", b.school, b.year && "Year " + b.year, b.major && "Major: " + b.major, b.minor && "Minor: " + b.minor].filter(Boolean).join("\n"))}
       ${block("Clubs", rec.clubs.map((x) => `${x.name} (${x.role || "member"})`).join("\n"))}
       ${block("Events", rec.events.map((x) => `${x.title}, ${x.club}, ${x.date}`).join("\n"))}
@@ -3018,6 +3021,8 @@ function cvEditHtml() {
         `<button class="btn ghost small" data-act="cv-revise" data-q="${esc(q)}" ${c.busyAI ? "disabled" : ""}>${esc(q)}</button>`).join("")}</div>
       <div class="row nowrap"><input data-cv="ask" maxlength="300" value="${esc(c.ask)}" placeholder="Or say what to change…" aria-label="What should the AI change?">
         <button class="btn small" data-act="cv-revise" ${c.busyAI ? "disabled" : ""}>${c.busyAI ? "Working…" : "Ask"}</button></div>
+      <label>Notes for the AI <small>Special requests the AI follows every time, e.g. "I can only work 2 days a week".</small>
+        <textarea data-cv="notes" rows="2" maxlength="1000" placeholder="e.g. Available 2 days a week during the semester.">${esc(c.notes)}</textarea></label>
       ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
       ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
       ${c.left != null ? `<p class="meta">${c.left} AI request${c.left === 1 ? "" : "s"} left today.</p>` : ""}</section>`}
@@ -3041,6 +3046,13 @@ function cvEditHtml() {
       <p class="meta">From your Certs tab. Untick any to leave off this CV.</p>
       ${r.certs.length ? `<div class="pick">${r.certs.map((x) => `<label class="check"><input type="checkbox" data-cv-ex="${esc(x.key)}" ${ex.has(x.key) ? "" : "checked"}><span><b>${esc(x.title)}</b><small>${[x.award, x.issuer, x.date].filter(Boolean).map(esc).join(" · ")}</small></span></label>`).join("")}</div>`
         : `<p class="meta">No certificates yet.</p>`}</section>
+    <section class="card stack"><h2>Other sections</h2>
+      <p class="meta">Anything else, like Availability, Languages or Awards.</p>
+      ${(v.extra || []).map((x, i) => `<div class="cv-entry stack tight">
+        <label>Heading<input data-cv="x.${i}.heading" maxlength="60" value="${esc(x.heading)}" placeholder="e.g. Availability"></label>
+        <label>Lines <small>One per line.</small><textarea data-cv="x.${i}.items" rows="${Math.max(2, x.items.length + 1)}" maxlength="1500">${esc(x.items.join("\n"))}</textarea></label>
+        <div class="row"><button class="btn quiet small" data-act="cv-del-extra" data-i="${i}">Remove this</button></div></div>`).join("")}
+      <button class="btn quiet small" data-act="cv-add-extra">${icon("plus")} Add a section</button></section>
     <section class="card stack"><h2>Skills</h2>
       <label>Separate with commas<input data-cv="skills" maxlength="600" value="${esc((v.skills || []).join(", "))}" placeholder="e.g. Excel, Python, Public speaking"></label></section>
     <button class="btn wide" data-act="cv-step" data-step="preview">Preview and download</button>`;
@@ -3057,7 +3069,8 @@ function cvDoc() {
     summary: (v.summary || "").trim(),
     education: ed,
     sections: CV_SECTIONS.map(([k, t]) => [t, (v[k] || []).filter(has)]).filter(([, l]) => l.length),
-    certs, skills: (v.skills || []).filter(Boolean)
+    certs, skills: (v.skills || []).filter(Boolean),
+    extra: (v.extra || []).filter((x) => x.heading && (x.items || []).length)
   };
 }
 function cvPreviewHtml() {
@@ -3072,6 +3085,7 @@ function cvPreviewHtml() {
       ${d.sections.map(([t, l]) => `<h3>${t}</h3>${l.map(entry).join("")}`).join("")}
       ${d.certs.length ? `<h3>Certificates</h3><ul>${d.certs.map((x) => `<li><b>${esc(x.title)}</b>${x.award ? " (" + esc(x.award) + ")" : ""}${x.issuer ? ", " + esc(x.issuer) : ""} <span class="pd">${esc(x.date)}</span></li>`).join("")}</ul>` : ""}
       ${d.skills.length ? `<h3>Skills</h3><p>${d.skills.map(esc).join(" · ")}</p>` : ""}
+      ${d.extra.map((x) => `<h3>${esc(x.heading)}</h3>${x.items.length > 1 ? `<ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p>${esc(x.items[0])}</p>`}`).join("")}
     </div>
     <div class="stack tight"><button class="btn wide" data-act="cv-pdf">${icon("download")} Download PDF</button>
       <button class="btn quiet wide" data-act="cv-step" data-step="edit">Back to editing</button></div>`;
@@ -3118,6 +3132,7 @@ async function cvMakePdf() {
   }
   if (d.certs.length) { heading("Certificates"); d.certs.forEach((x) => bullet(`${x.title}${x.award ? " (" + x.award + ")" : ""}${x.issuer ? ", " + x.issuer : ""}, ${x.date}`)); }
   if (d.skills.length) { heading("Skills"); text(d.skills.join(", "), 10); }
+  for (const x of d.extra) { heading(x.heading); if (x.items.length > 1) x.items.forEach(bullet); else text(x.items[0], 10); }
   const file = (d.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_") || "My") + "_CV.pdf";
   return { blob: doc.output("blob"), file };
 }
@@ -3172,11 +3187,15 @@ function cvNeedConsent() {
 // Keeps what students type in S.cv without redrawing the page.
 function cvInput(el) {
   const c = S.cv, path = el.dataset.cv, val = el.value;
-  if (["experience", "source", "target", "linkedin", "ask"].includes(path)) { c[path] = val; if (path !== "ask") cvDirty(); return; }
+  if (["experience", "source", "target", "linkedin", "notes", "ask"].includes(path)) { c[path] = val; if (path !== "ask") cvDirty(); return; }
   if (!c.cv) return;
   if (path === "summary") c.cv.summary = val;
   else if (path === "skills") c.cv.skills = val.split(",").map((s) => s.trim()).filter(Boolean);
   else if (path.startsWith("edu.")) { c.cv.education = { ...(c.cv.education || cvEducation()), [path.slice(4)]: val }; }
+  else if (path.startsWith("x.")) {
+    const [, i, field] = path.split("."), x = (c.cv.extra || [])[Number(i)];
+    if (x) x[field] = field === "items" ? val.split("\n").map((s) => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean) : val;
+  }
   else if (path.startsWith("e.")) {
     const [, sec, i, field] = path.split("."), e = c.cv[sec][Number(i)];
     if (e) e[field] = field === "bullets" ? val.split("\n").map((s) => s.replace(/^[-•*]\s*/, "").trim()).filter(Boolean) : val;
@@ -3623,7 +3642,7 @@ const actions = {
     c.busyAI = false; render(); window.scrollTo(0, 0);
   },
   "cv-revise": async (d) => {
-    const c = S.cv, ask = (d.q || c.ask || "").trim();
+    const c = S.cv, ask = (d.q || c.ask || "").trim() || (c.notes.trim() ? "Update the CV to follow my notes" : "");
     if (c.busyAI || !c.cv) return;
     if (!ask) { c.aiError = "Say what you'd like changed, or tap one of the buttons."; render(); return; }
     if (cvNeedConsent()) { render(); return; }
@@ -3639,6 +3658,8 @@ const actions = {
     }
     c.busyAI = false; render();
   },
+  "cv-add-extra": () => { const v = S.cv.cv; v.extra = [...(v.extra || []), { heading: "", items: [] }]; cvDirty(); render(); },
+  "cv-del-extra": (d) => { S.cv.cv.extra.splice(Number(d.i), 1); cvDirty(); render(); },
   "cv-add-entry": (d) => { const v = S.cv.cv; v[d.sec] = [...(v[d.sec] || []), blankEntry()]; cvDirty(); render(); },
   "cv-del-entry": (d) => { const v = S.cv.cv; v[d.sec].splice(Number(d.i), 1); cvDirty(); render(); },
   "cv-move": (d) => { const l = S.cv.cv[d.sec], i = Number(d.i); [l[i - 1], l[i]] = [l[i], l[i - 1]]; cvDirty(); render(); },
