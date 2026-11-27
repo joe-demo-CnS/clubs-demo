@@ -940,6 +940,40 @@ label.check.consent input { margin-top: 2px; }
 .cvpaper .pe-top span, .cvpaper .pd { color: #555; white-space: nowrap; font-size: .8rem; }
 .cvpaper ul { margin: 3px 0 0; padding-left: 18px; }
 .cvpaper li { margin: 1px 0; }
+main.still > * { animation: none !important; }
+.cvprog { display: grid; gap: 8px; }
+.cvbar { height: 6px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.cvbar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .25s ease; }
+.cvnav .btn { min-width: 110px; }
+.cvalt { text-align: center; margin: 0; }
+.linkish { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cvrows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.cvrow + .cvrow { border-top: 1px solid var(--line); }
+.cvrow-h { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.cvrow-h:hover { background: var(--sunk); }
+.cvrow-h svg { width: 18px; height: 18px; flex: none; color: var(--muted); transition: transform .2s ease; }
+.cvrow.open .cvrow-h svg { transform: rotate(90deg); }
+.cvrow-t { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.cvrow-t small { color: var(--muted); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cvrow-t small i { font-style: normal; opacity: .8; }
+.cvrow.open { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+.cvrow-b { padding: 2px 14px 14px; }
+.cvpre { white-space: pre-wrap; word-break: break-word; margin: 0; font-family: inherit; font-size: .9rem; line-height: 1.45; max-height: 240px; overflow: auto; }
+.cvdrop { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px; border: 2px dashed var(--line); border-radius: var(--r); cursor: pointer; font-weight: 400; }
+.cvdrop:hover, .cvdrop:focus-within { border-color: var(--accent); background: var(--soft); }
+.cvdrop > svg { width: 26px; height: 26px; flex: none; color: var(--accent); transform: rotate(180deg); }
+.cvdrop span { display: grid; gap: 2px; }
+.cvdrop small { color: var(--muted); }
+.cvdrop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.cvsrc { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px 8px 14px; background: var(--soft); border-radius: var(--r); }
+.cvsrc-t { min-width: 0; font-size: .9rem; } .cvsrc-t small { color: var(--muted); }
+.cvtop { display: grid; gap: 6px; }
+.cvtop .btn svg { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
+.cvlinks { margin: 0; color: var(--muted); }
+.askai h2.h3 { font-size: 1rem; }
+.cvchips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin-inline: -2px; }
+.cvchips::-webkit-scrollbar { display: none; }
+.cvchips .btn { flex: none; white-space: nowrap; }
 /* Staff board */
 .thumb .sico { display: grid; place-items: center; }
 .thumb .sico svg { width: 28px; height: 28px; stroke: #fff; }
@@ -2930,7 +2964,8 @@ function cvPayload(mode, instruction) {
 
 function cvEmptyState() {
   return { loaded: false, error: "", saved: true, step: "start", consent: null, target: "", experience: "", source: "", sourceName: "", sourceFound: [],
-    excluded: [], linkedin: "", notes: "", cv: null, busyAI: false, aiError: "", left: null, ask: "" };
+    excluded: [], linkedin: "", notes: "", cv: null, busyAI: false, aiError: "", left: null, ask: "",
+    wiz: 1, open: null, row: null, reviewSrc: false };
 }
 async function loadCV() {
   if (!S.cv) S.cv = cvEmptyState();
@@ -2970,12 +3005,6 @@ function cvSetDraft(sections) {
   S.cv.cv = { ...sections, education: old.education || cvEducation() };
 }
 
-function cvChecks(list, label, empty, fmt) {
-  const ex = new Set(S.cv.excluded);
-  return `<div class="stack tight"><h3>${label}</h3>${list.length ? `<div class="pick">${list.map((r) =>
-    `<label class="check"><input type="checkbox" data-cv-ex="${esc(r.key)}" ${ex.has(r.key) ? "" : "checked"}><span>${fmt(r)}</span></label>`).join("")}</div>`
-    : `<p class="meta">${empty}</p>`}</div>`;
-}
 function cvTargets() {
   const p = S.profile || {}, f = (p.major || p.school || "").toLowerCase();
   const base = ["General internship", "Part-time job", "Graduate programme"];
@@ -2995,70 +3024,99 @@ function viewCV() {
   if (!S.vCV) return `${head}<div class="empty">${emptyArt()}<p>${S.isAdmin ? "To turn on the CV helper, run database update 12 (CV helper) in Supabase." : "The CV helper is switched on soon."}</p></div>`;
   if (c.error) return `${head}<div class="error" role="alert">${esc(c.error)}</div><button class="btn" data-act="cv-retry">Try again</button>`;
   if (!c.loaded) return `${head}<p class="meta">Loading your CV…</p>`;
-  return head + (c.step === "check" ? cvCheckHtml() : c.step === "edit" ? cvEditHtml() : c.step === "preview" ? cvPreviewHtml() : cvStartHtml());
+  if (c.step === "check") { c.step = "start"; c.wiz = 4; }
+  return head + (c.step === "edit" ? cvEditHtml() : c.step === "preview" ? cvPreviewHtml() : cvStartHtml());
 }
+
+// Start: 4 short steps, one screen each.
+const CV_WIZ = ["Your records", "Your experience", "Your goal", "Check and send"];
+function cvCount(kind) {
+  const r = cvRecords(), all = r[kind] || [], n = r.picked[kind].length;
+  return all.length ? `${n} of ${all.length} included` : "None yet";
+}
+// A tappable row with a one-line preview. Opening one closes the others.
+function cvRowHtml(act, key, open, title, preview, body, countKind) {
+  return `<div class="cvrow${open ? " open" : ""}">
+    <button type="button" class="cvrow-h" data-act="${act}" data-k="${esc(key)}" aria-expanded="${open}">
+      <span class="cvrow-t"><b>${title}</b><small${countKind ? ` data-cv-count="${countKind}"` : ""}>${preview}</small></span>${icon("chev")}</button>
+    ${open ? `<div class="cvrow-b stack tight">${body}</div>` : ""}</div>`;
+}
+function cvPickList(list, empty, fmt) {
+  const ex = new Set(S.cv.excluded);
+  return list.length ? `<div class="pick">${list.map((r) =>
+    `<label class="check"><input type="checkbox" data-cv-ex="${esc(r.key)}" ${ex.has(r.key) ? "" : "checked"}><span>${fmt(r)}</span></label>`).join("")}</div>`
+    : `<p class="meta">${empty}</p>`;
+}
+const cvFmt = {
+  clubs: (x) => `<b>${esc(x.name)}</b><small>${x.role ? esc(x.role) : "Member"}${x.since ? " · since " + esc(x.since) : ""}</small>`,
+  events: (x) => `<b>${esc(x.title)}</b><small>${esc(x.club)} · ${esc(x.date)}</small>`,
+  certs: (x) => `<b>${esc(x.title)}</b><small>${[x.award, x.issuer, x.date].filter(Boolean).map(esc).join(" · ")}</small>`
+};
+const cvOneLine = (s, empty) => { const t = String(s || "").replace(/\s+/g, " ").trim(); return t ? esc(t.length > 70 ? t.slice(0, 68) + "…" : t) : `<i>${empty}</i>`; };
 
 function cvStartHtml() {
-  const c = S.cv, r = cvRecords();
-  return `<section class="card stack" aria-labelledby="h-cv-1"><h2 id="h-cv-1"><span class="stepno">1</span> What the app already knows</h2>
-      <p class="meta">These go on your CV automatically. Untick anything you'd rather leave off.</p>
-      ${cvChecks(r.clubs, "Clubs", "No clubs yet. Join some in Clubs.", (x) => `<b>${esc(x.name)}</b><small>${x.role ? esc(x.role) : "Member"}${x.since ? " · since " + esc(x.since) : ""}</small>`)}
-      ${cvChecks(r.events, "Events you went to", "No past events yet.", (x) => `<b>${esc(x.title)}</b><small>${esc(x.club)} · ${esc(x.date)}</small>`)}
-      ${cvChecks(r.certs, "Certificates", "No certificates yet. Add them in Certs.", (x) => `<b>${esc(x.title)}</b><small>${[x.award, x.issuer, x.date].filter(Boolean).map(esc).join(" · ")}</small>`)}
-    </section>
-    <section class="card stack" aria-labelledby="h-cv-2"><h2 id="h-cv-2"><span class="stepno">2</span> Add your experience</h2>
-      <p class="meta">Type it in your own words, upload an old CV, or both.</p>
+  const c = S.cv, n = Math.min(4, Math.max(1, c.wiz || 1)), r = cvRecords();
+  let body = "";
+  if (n === 1) {
+    body = `<section class="card stack"><h2>What the app already knows</h2>
+      <p class="meta">These go on your CV. Tap one to choose what's included.</p>
+      <div class="cvrows">
+        ${cvRowHtml("cv-open", "clubs", c.open === "clubs", "Clubs", cvCount("clubs"), cvPickList(r.clubs, "No clubs yet. Join some in Clubs.", cvFmt.clubs), "clubs")}
+        ${cvRowHtml("cv-open", "events", c.open === "events", "Events you went to", cvCount("events"), cvPickList(r.events, "No past events yet.", cvFmt.events), "events")}
+        ${cvRowHtml("cv-open", "certs", c.open === "certs", "Certificates", cvCount("certs"), cvPickList(r.certs, "No certificates yet. Add them in Certs.", cvFmt.certs), "certs")}
+      </div></section>`;
+  } else if (n === 2) {
+    body = `<section class="card stack"><h2>Your experience</h2>
       <label>In your own words <small>Jobs, volunteering, projects, competitions. Rough notes are fine.</small>
-        <textarea data-cv="experience" rows="6" maxlength="8000" placeholder="e.g. Part-time barista at a café in Sunway, Jan–Dec 2024. Trained 3 new staff. Built a budgeting app in Python for a class project.">${esc(c.experience)}</textarea></label>
-      <label>Old CV <small>PDF, Word (.docx) or text file. Your name, email, phone and other personal details are removed before anything is sent.</small>
-        <input type="file" id="cv-file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
-      <div id="cv-source">${cvSourceHtml()}</div>
-    </section>
-    <section class="card stack" aria-labelledby="h-cv-3"><h2 id="h-cv-3"><span class="stepno">3</span> What's it for, and any special requests?</h2>
+        <textarea data-cv="experience" rows="6" maxlength="8000" placeholder="e.g. Part-time barista at a café in Sunway, Jan–Dec 2024. Trained 3 new staff.">${esc(c.experience)}</textarea></label>
+      <div id="cv-source">${cvSourceHtml()}</div></section>`;
+  } else if (n === 3) {
+    body = `<section class="card stack"><h2>Your goal</h2>
       <label>Job or internship you're aiming for
         <input data-cv="target" list="cv-targets" maxlength="120" value="${esc(c.target)}" placeholder="e.g. Finance internship" autocomplete="off"></label>
-      <label>Notes for the AI <small>Optional. Special requests or things the AI should know, e.g. "I can only work 2 days a week because of classes", "Keep it to one page", "Put my Allianz job first".</small>
-        <textarea data-cv="notes" rows="3" maxlength="1000" placeholder="e.g. Available 2 days a week during the semester, full-time in the holidays.">${esc(c.notes)}</textarea></label>
       <datalist id="cv-targets">${cvTargets().map((t) => `<option value="${esc(t)}">`).join("")}</datalist>
-    </section>
-    ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
-    ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
-    <div class="stack tight">
-      <button class="btn wide" data-act="cv-check">Check what the AI will see</button>
-      <button class="btn quiet wide" data-act="cv-manual">Write it myself instead</button>
-      ${c.cv ? `<button class="btn quiet wide" data-act="cv-step" data-step="edit">Back to my CV</button>` : ""}
-    </div>`;
+      <label>Notes for the AI <small>Optional. e.g. "I can only work 2 days a week because of classes", "Keep it to one page".</small>
+        <textarea data-cv="notes" rows="3" maxlength="1000" placeholder="e.g. Available 2 days a week during the semester.">${esc(c.notes)}</textarea></label></section>`;
+  } else {
+    const b = cvPayload("draft"), rec = b.records;
+    const parts = [
+      ["Aiming for", b.target || "General internship"],
+      ["Notes for the AI", b.notes],
+      ["Studies", ["Monash University Malaysia", b.school, b.year && "Year " + b.year, b.major && "Major: " + b.major, b.minor && "Minor: " + b.minor].filter(Boolean).join("\n")],
+      ["Clubs", rec.clubs.map((x) => `${x.name} (${x.role || "member"})`).join("\n")],
+      ["Events", rec.events.map((x) => `${x.title}, ${x.club}, ${x.date}`).join("\n")],
+      ["Certificates", rec.certs.map((x) => [x.title, x.award, x.issuer].filter(Boolean).join(", ")).join("\n")],
+      ["In your own words", b.experience],
+      ["From your old CV", b.source_text]].filter(([, v]) => v);
+    const thin = !b.experience && !b.source_text && !rec.clubs.length && !rec.events.length;
+    body = `<section class="card stack"><h2>This is everything the AI gets</h2>
+      <p class="meta">Your name, email, phone and student ID aren't in here. The app adds them to the finished CV.</p>
+      <div class="cvrows">${parts.map(([t, v]) => cvRowHtml("cv-open", "s:" + t, c.open === "s:" + t, t, cvOneLine(v, ""), `<pre class="cvpre">${esc(v)}</pre>`)).join("")}</div>
+      ${thin ? `<p class="note">There isn't much to work with yet. Go back and add some experience for a better CV.</p>` : ""}</section>
+      ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
+      ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
+      <button class="btn wide" data-act="cv-send" ${c.busyAI ? "disabled" : ""}>${c.busyAI ? "Writing your CV…" : "Write my CV with AI"}</button>`;
+  }
+  const back = n > 1 ? `<button class="btn quiet" data-act="cv-wiz" data-n="${n - 1}">Back</button>`
+    : c.cv ? `<button class="btn quiet" data-act="cv-step" data-step="edit">Back to my CV</button>` : "<span></span>";
+  return `<div class="cvprog" role="group" aria-label="Step ${n} of 4: ${CV_WIZ[n - 1]}">
+      <div class="row between"><span class="steps">Step ${n} of 4</span><span class="meta">${CV_WIZ[n - 1]}</span></div>
+      <div class="cvbar" aria-hidden="true"><i style="width:${n * 25}%"></i></div></div>
+    ${body}
+    <div class="row between cvnav">${back}${n < 4 ? `<button class="btn" data-act="cv-wiz" data-n="${n + 1}">Next</button>` : ""}</div>
+    <p class="cvalt"><button type="button" class="linkish" data-act="cv-manual">Write it myself instead</button></p>`;
 }
+// Step 2 upload: a dashed box, or a small "cleaned" bar once a file is in.
 function cvSourceHtml() {
   const c = S.cv;
-  if (!c.source && !c.sourceName) return "";
-  return `<div class="stack tight cleaned">
-    <div class="row between"><b>Cleaned copy${c.sourceName ? " of " + esc(c.sourceName) : ""}</b><button class="btn quiet small" data-act="cv-clear-source">Remove</button></div>
-    ${c.sourceFound.length ? `<p class="meta">Removed: ${c.sourceFound.map(esc).join(", ")}.</p>` : ""}
-    <p class="note">Read it through and delete anything personal that's left, such as a referee's name or your home town. This is the copy the AI gets.</p>
-    <textarea data-cv="source" rows="9" maxlength="20000">${esc(c.source)}</textarea></div>`;
-}
-
-function cvCheckHtml() {
-  const c = S.cv, b = cvPayload("draft"), rec = b.records;
-  const block = (title, body) => body ? `<div class="sendpart"><h3>${title}</h3><pre>${esc(body)}</pre></div>` : "";
-  return `<section class="card stack"><h2>This is everything the AI will get</h2>
-      <p class="note">Your name, email, phone number and student ID aren't in here. The app adds them to the finished CV on your phone.</p>
-      ${block("Aiming for", b.target || "General internship")}
-      ${block("Your notes for the AI", b.notes)}
-      ${block("Studies", ["Monash University Malaysia", b.school, b.year && "Year " + b.year, b.major && "Major: " + b.major, b.minor && "Minor: " + b.minor].filter(Boolean).join("\n"))}
-      ${block("Clubs", rec.clubs.map((x) => `${x.name} (${x.role || "member"})`).join("\n"))}
-      ${block("Events", rec.events.map((x) => `${x.title}, ${x.club}, ${x.date}`).join("\n"))}
-      ${block("Certificates", rec.certs.map((x) => [x.title, x.award, x.issuer].filter(Boolean).join(", ")).join("\n"))}
-      ${block("In your own words", b.experience)}
-      ${block("From your old CV", b.source_text)}
-      ${!b.experience && !b.source_text && !rec.clubs.length && !rec.events.length ? `<p class="meta">There isn't much to work with yet. Add some experience in your own words first for a better CV.</p>` : ""}
-    </section>
-    ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
-    <div class="stack tight">
-      <button class="btn wide" data-act="cv-send" ${c.busyAI ? "disabled" : ""}>${c.busyAI ? "Writing your CV…" : "Send to AI and write my CV"}</button>
-      <button class="btn quiet wide" data-act="cv-step" data-step="start">Back</button>
-    </div>`;
+  if (!c.source && !c.sourceName) return `<label class="cvdrop">${icon("download")}<span><b>Upload an old CV</b>
+      <small>PDF, Word (.docx) or text. Your name, email, phone and other personal details are removed first.</small></span>
+      <input type="file" id="cv-file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>`;
+  return `<div class="cvsrc"><span class="cvsrc-t"><b>${esc(c.sourceName || "Old CV")}</b> cleaned${c.sourceFound.length ? ` <small>· Removed ${c.sourceFound.map(esc).join(", ")}</small>` : ""}</span>
+      <span class="row"><button type="button" class="btn quiet small" data-act="cv-review-src">${c.reviewSrc ? "Done" : "Review"}</button>
+      <button type="button" class="btn quiet small" data-act="cv-clear-source">Remove</button></span></div>
+    ${c.reviewSrc ? `<div class="stack tight cleaned"><p class="note">Delete anything personal that's left, such as a referee's name. This is the copy the AI gets.</p>
+      <textarea data-cv="source" rows="9" maxlength="20000">${esc(c.source)}</textarea></div>` : ""}`;
 }
 
 function cvEntryHtml(sec, e, i) {
@@ -3072,51 +3130,58 @@ function cvEntryHtml(sec, e, i) {
       ${i > 0 ? `<button class="btn quiet small" data-act="cv-move" data-sec="${sec}" data-i="${i}">Move up</button>` : ""}</div>
   </div>`;
 }
+function cvEntriesPreview(list) {
+  const l = (list || []).filter((e) => e.title || e.org || (e.bullets || []).length);
+  if (!l.length) return "<i>Nothing yet</i>";
+  const first = [l[0].title, l[0].org].filter(Boolean).join(", ") || "Untitled";
+  return esc(`${l.length} ${l.length === 1 ? "entry" : "entries"} · ${first}`);
+}
 function cvEditHtml() {
   const c = S.cv, v = c.cv, p = S.profile || {}, ed = v.education || cvEducation(), r = cvRecords();
-  const ex = new Set(c.excluded);
-  return `<div class="row between"><p class="meta" id="cv-saved" aria-live="polite">${c.saved ? "Saved" : "Saving…"}</p>
-      <div class="row"><button class="btn quiet small" data-act="cv-step" data-step="start">Change inputs</button><button class="btn quiet small" data-act="cv-ask-reset">Start over</button></div></div>
-    ${S.cvAiOff ? "" : `<section class="card stack askai" aria-labelledby="h-cv-ask"><h2 id="h-cv-ask">Ask the AI to change it</h2>
-      <div class="row">${["Make it shorter", "Sound more professional", "Make it fit " + (c.target || "my target"), "Stronger action verbs"].map((q) =>
+  const row = (k, title, preview, body, countKind) => cvRowHtml("cv-row", k, c.row === k, title, preview, body, countKind);
+  const ask = S.cvAiOff ? "" : `<section class="card stack tight askai" aria-labelledby="h-cv-ask"><h2 id="h-cv-ask" class="h3">Ask the AI</h2>
+      <div class="cvchips">${["Make it shorter", "Sound more professional", "Make it fit " + (c.target || "my target"), "Stronger action verbs"].map((q) =>
         `<button class="btn ghost small" data-act="cv-revise" data-q="${esc(q)}" ${c.busyAI ? "disabled" : ""}>${esc(q)}</button>`).join("")}</div>
       <div class="row nowrap"><input data-cv="ask" maxlength="300" value="${esc(c.ask)}" placeholder="Or say what to change…" aria-label="What should the AI change?">
         <button class="btn small" data-act="cv-revise" ${c.busyAI ? "disabled" : ""}>${c.busyAI ? "Working…" : "Ask"}</button></div>
-      <label>Notes for the AI <small>Special requests the AI follows every time, e.g. "I can only work 2 days a week".</small>
-        <textarea data-cv="notes" rows="2" maxlength="1000" placeholder="e.g. Available 2 days a week during the semester.">${esc(c.notes)}</textarea></label>
+      <div class="cvrows">${row("notes", "Notes for the AI", cvOneLine(c.notes, "None. Add special requests the AI always follows."),
+        `<textarea data-cv="notes" rows="3" maxlength="1000" aria-label="Notes for the AI" placeholder="e.g. Available 2 days a week during the semester.">${esc(c.notes)}</textarea>`)}</div>
       ${c.consent ? "" : `<label class="check consent"><input type="checkbox" id="cv-consent"> <span>${consentText}</span></label>`}
       ${c.aiError ? `<div class="error" role="alert">${esc(c.aiError)}</div>` : ""}
-      ${c.left != null ? `<p class="meta">${c.left} AI request${c.left === 1 ? "" : "s"} left today.</p>` : ""}</section>`}
-    <section class="card stack"><h2>Your details</h2>
-      <p class="meta">The app adds these to the PDF. They're never sent to the AI. Change them in Profile.</p>
+      ${c.left != null ? `<p class="meta">${c.left} AI request${c.left === 1 ? "" : "s"} left today.</p>` : ""}</section>`;
+  const rows = [
+    row("details", "Your details", esc([[p.first_name, p.last_name].filter(Boolean).join(" "), p.email].filter(Boolean).join(" · ")),
+      `<p class="meta">The app adds these to the PDF. They're never sent to the AI. Change them in Profile.</p>
       <p><b>${esc(p.first_name)} ${esc(p.last_name)}</b><br><span class="meta">${[p.email, p.phone].filter(Boolean).map(esc).join(" · ")}</span></p>
-      <label>LinkedIn <small>Optional.</small><input data-cv="linkedin" type="url" inputmode="url" maxlength="200" value="${esc(c.linkedin)}" placeholder="linkedin.com/in/…" autocomplete="off"></label>
-    </section>
-    <section class="card stack"><h2>Summary</h2>
-      <textarea data-cv="summary" rows="4" maxlength="700" placeholder="2 to 3 sentences about who you are and what you're looking for.">${esc(v.summary || "")}</textarea></section>
-    <section class="card stack"><h2>Education</h2>
-      <label>University<input data-cv="edu.school" maxlength="120" value="${esc(ed.school)}"></label>
+      <label>LinkedIn <small>Optional.</small><input data-cv="linkedin" type="url" inputmode="url" maxlength="200" value="${esc(c.linkedin)}" placeholder="linkedin.com/in/…" autocomplete="off"></label>`),
+    row("summary", "Summary", cvOneLine(v.summary, "Not written yet"),
+      `<textarea data-cv="summary" rows="4" maxlength="700" aria-label="Summary" placeholder="2 to 3 sentences about who you are and what you're looking for.">${esc(v.summary || "")}</textarea>`),
+    row("education", "Education", cvOneLine([ed.degree, ed.cgpa && "CGPA " + ed.cgpa].filter(Boolean).join(" · "), "Add your degree"),
+      `<label>University<input data-cv="edu.school" maxlength="120" value="${esc(ed.school)}"></label>
       <label>Degree<input data-cv="edu.degree" maxlength="160" value="${esc(ed.degree)}" placeholder="e.g. Bachelor of Business and Commerce"></label>
       <label>Details<input data-cv="edu.details" maxlength="200" value="${esc(ed.details)}"></label>
       <div class="two"><label>Dates<input data-cv="edu.dates" maxlength="60" value="${esc(ed.dates)}" placeholder="e.g. 2024 – 2027 (expected)"></label>
-        <label>CGPA <small>Optional</small><input data-cv="edu.cgpa" maxlength="20" value="${esc(ed.cgpa)}" placeholder="e.g. 3.6 / 4.0"></label></div></section>
-    ${CV_SECTIONS.map(([k, t, hint]) => `<section class="card stack"><h2>${t}</h2>
-      ${(v[k] || []).length ? v[k].map((e, i) => cvEntryHtml(k, e, i)).join("") : `<p class="meta">${hint}. Nothing here yet.</p>`}
-      <button class="btn quiet small" data-act="cv-add-entry" data-sec="${k}">${icon("plus")} Add</button></section>`).join("")}
-    <section class="card stack"><h2>Certificates</h2>
-      <p class="meta">From your Certs tab. Untick any to leave off this CV.</p>
-      ${r.certs.length ? `<div class="pick">${r.certs.map((x) => `<label class="check"><input type="checkbox" data-cv-ex="${esc(x.key)}" ${ex.has(x.key) ? "" : "checked"}><span><b>${esc(x.title)}</b><small>${[x.award, x.issuer, x.date].filter(Boolean).map(esc).join(" · ")}</small></span></label>`).join("")}</div>`
-        : `<p class="meta">No certificates yet.</p>`}</section>
-    <section class="card stack"><h2>Other sections</h2>
-      <p class="meta">Anything else, like Availability, Languages or Awards.</p>
-      ${(v.extra || []).map((x, i) => `<div class="cv-entry stack tight">
+        <label>CGPA <small>Optional</small><input data-cv="edu.cgpa" maxlength="20" value="${esc(ed.cgpa)}" placeholder="e.g. 3.6 / 4.0"></label></div>`),
+    ...CV_SECTIONS.map(([k, t, hint]) => row(k, t, cvEntriesPreview(v[k]),
+      `${(v[k] || []).length ? v[k].map((e, i) => cvEntryHtml(k, e, i)).join("") : `<p class="meta">${hint}. Nothing here yet.</p>`}
+      <button class="btn quiet small" data-act="cv-add-entry" data-sec="${k}">${icon("plus")} Add</button>`)),
+    row("certs", "Certificates", cvCount("certs"),
+      `<p class="meta">From your Certs tab. Untick any to leave off this CV.</p>${cvPickList(r.certs, "No certificates yet.", cvFmt.certs)}`, "certs"),
+    row("skills", "Skills", cvOneLine((v.skills || []).join(", "), "None yet"),
+      `<label>Separate with commas<input data-cv="skills" maxlength="600" value="${esc((v.skills || []).join(", "))}" placeholder="e.g. Excel, Python, Public speaking"></label>`),
+    row("extra", "Other sections", cvOneLine((v.extra || []).map((x) => x.heading).filter(Boolean).join(", "), "e.g. Availability, Languages, Awards"),
+      `${(v.extra || []).map((x, i) => `<div class="cv-entry stack tight">
         <label>Heading<input data-cv="x.${i}.heading" maxlength="60" value="${esc(x.heading)}" placeholder="e.g. Availability"></label>
         <label>Lines <small>One per line.</small><textarea data-cv="x.${i}.items" rows="${Math.max(2, x.items.length + 1)}" maxlength="1500">${esc(x.items.join("\n"))}</textarea></label>
         <div class="row"><button class="btn quiet small" data-act="cv-del-extra" data-i="${i}">Remove this</button></div></div>`).join("")}
-      <button class="btn quiet small" data-act="cv-add-extra">${icon("plus")} Add a section</button></section>
-    <section class="card stack"><h2>Skills</h2>
-      <label>Separate with commas<input data-cv="skills" maxlength="600" value="${esc((v.skills || []).join(", "))}" placeholder="e.g. Excel, Python, Public speaking"></label></section>
-    <button class="btn wide" data-act="cv-step" data-step="preview">Preview and download</button>`;
+      <button class="btn quiet small" data-act="cv-add-extra">${icon("plus")} Add a section</button>`)];
+  return `<div class="cvtop"><div class="row between"><p class="meta" id="cv-saved" aria-live="polite">${c.saved ? "Saved" : "Saving…"}</p>
+      <p class="cvlinks"><button type="button" class="linkish" data-act="cv-step" data-step="start">Change inputs</button> · <button type="button" class="linkish" data-act="cv-ask-reset">Start over</button></p></div>
+      <button class="btn wide" data-act="cv-step" data-step="preview">${icon("doc")} Preview and download</button></div>
+    ${ask}
+    <section class="card stack tight" aria-labelledby="h-cv-yours"><h2 id="h-cv-yours">Your CV</h2>
+      <p class="meta">Tap a part to change it.</p>
+      <div class="cvrows">${rows.join("")}</div></section>`;
 }
 
 // One CV, used for both the on-screen preview and the PDF.
@@ -3698,7 +3763,10 @@ function viewRecovery() {
   </main>`;
 }
 
+// Redraws in place (no page fade-in), for small changes on the same screen.
+function redrawStill() { S.still = true; render(); }
 function render() {
+  const still = S.still; S.still = false;
   applyTheme();
   const brand = `<span class="brand"><i></i>${esc(CONFIG.APP_NAME)}</span>`;
   if (S.phase === "loading") { app.className = "shell bare"; app.innerHTML = `<header class="topbar">${brand}</header><div class="center">Loading…</div>`; overlay.innerHTML = ""; return; }
@@ -3731,7 +3799,7 @@ function render() {
   const narrow = S.pay || S.post || S.tab === "post" || S.tab === "board" || (S.tab === "profile" && (S.editing || S.profileView === "settings")) || (S.tab === "clubs" && S.clubPage != null) || S.tab === "cv";
   app.className = "shell";
   app.innerHTML = `<header class="topbar${onHero ? " hero-mode on-hero" : ""}">${brand}<button class="me" data-act="tab" data-tab="profile" aria-label="Your profile, ${esc(S.profile.email)}">${esc(meIni.toUpperCase() || "ME")}</button></header>
-    <main${narrow ? ' class="narrow"' : ""}>${view}</main>
+    <main class="${[narrow ? "narrow" : "", still ? "still" : ""].join(" ").trim()}">${view}</main>
     <nav class="tabs many" aria-label="Sections">
       <div class="side-brand">${brand}</div>
       <div class="tablist">${tabs.map(([k, l]) => {
@@ -3888,14 +3956,19 @@ const actions = {
   "cv-step": async (d) => {
     const c = S.cv;
     if (d.step === "edit" && !c.cv) cvSetDraft(cvFromRecords());
+    if (d.step === "start") { c.wiz = 1; c.open = null; }
     c.step = d.step; c.aiError = ""; render(); window.scrollTo(0, 0);
     if (!c.saved) saveCV().catch(() => {});
   },
-  "cv-check": () => {
-    const c = S.cv;
-    if (cvNeedConsent()) { render(); return; }
-    c.aiError = ""; c.step = "check"; cvDirty(); render(); window.scrollTo(0, 0);
+  "cv-check": () => { const c = S.cv; c.step = "start"; c.wiz = 4; c.open = null; c.aiError = ""; render(); window.scrollTo(0, 0); },
+  "cv-wiz": (d) => {
+    const c = S.cv; c.wiz = Math.min(4, Math.max(1, Number(d.n) || 1)); c.open = null; c.aiError = "";
+    if (!c.saved) saveCV().catch(() => {});
+    redrawStill(); window.scrollTo(0, 0);
   },
+  "cv-open": (d) => { const c = S.cv; c.open = c.open === d.k ? null : d.k; redrawStill(); },
+  "cv-row": (d) => { const c = S.cv; c.row = c.row === d.k ? null : d.k; redrawStill(); },
+  "cv-review-src": () => { const c = S.cv; c.reviewSrc = !c.reviewSrc; const box = document.getElementById("cv-source"); if (box) box.innerHTML = cvSourceHtml(); },
   "cv-manual": () => {
     const c = S.cv;
     if (!c.cv) cvSetDraft(cvFromRecords());
@@ -3904,7 +3977,8 @@ const actions = {
   "cv-send": async () => {
     const c = S.cv;
     if (c.busyAI) return;
-    c.busyAI = true; c.aiError = ""; render();
+    if (cvNeedConsent()) { redrawStill(); return; }
+    c.busyAI = true; c.aiError = ""; cvDirty(); redrawStill();
     try {
       const res = await cvCallAI(cvPayload("draft"));
       cvSetDraft(res.cv); c.left = res.left; c.step = "edit";
@@ -3914,14 +3988,14 @@ const actions = {
       c.aiError = err.message;
       if (err.code === "ai_not_set_up") S.cvAiOff = true;
     }
-    c.busyAI = false; render(); window.scrollTo(0, 0);
+    c.busyAI = false; c.row = null; render(); window.scrollTo(0, 0);
   },
   "cv-revise": async (d) => {
     const c = S.cv, ask = (d.q || c.ask || "").trim() || (c.notes.trim() ? "Update the CV to follow my notes" : "");
     if (c.busyAI || !c.cv) return;
-    if (!ask) { c.aiError = "Say what you'd like changed, or tap one of the buttons."; render(); return; }
-    if (cvNeedConsent()) { render(); return; }
-    c.busyAI = true; c.aiError = ""; render();
+    if (!ask) { c.aiError = "Say what you'd like changed, or tap one of the buttons."; redrawStill(); return; }
+    if (cvNeedConsent()) { redrawStill(); return; }
+    c.busyAI = true; c.aiError = ""; redrawStill();
     try {
       const res = await cvCallAI(cvPayload("revise", ask));
       cvSetDraft(res.cv); c.left = res.left; c.ask = "";
@@ -3931,14 +4005,14 @@ const actions = {
       c.aiError = err.message;
       if (err.code === "ai_not_set_up") S.cvAiOff = true;
     }
-    c.busyAI = false; render();
+    c.busyAI = false; redrawStill();
   },
-  "cv-add-extra": () => { const v = S.cv.cv; v.extra = [...(v.extra || []), { heading: "", items: [] }]; cvDirty(); render(); },
-  "cv-del-extra": (d) => { S.cv.cv.extra.splice(Number(d.i), 1); cvDirty(); render(); },
-  "cv-add-entry": (d) => { const v = S.cv.cv; v[d.sec] = [...(v[d.sec] || []), blankEntry()]; cvDirty(); render(); },
-  "cv-del-entry": (d) => { const v = S.cv.cv; v[d.sec].splice(Number(d.i), 1); cvDirty(); render(); },
-  "cv-move": (d) => { const l = S.cv.cv[d.sec], i = Number(d.i); [l[i - 1], l[i]] = [l[i], l[i - 1]]; cvDirty(); render(); },
-  "cv-clear-source": () => { Object.assign(S.cv, { source: "", sourceName: "", sourceFound: [] }); cvDirty(); const box = document.getElementById("cv-source"); if (box) box.innerHTML = ""; const f = document.getElementById("cv-file"); if (f) f.value = ""; },
+  "cv-add-extra": () => { const v = S.cv.cv; v.extra = [...(v.extra || []), { heading: "", items: [] }]; S.cv.row = "extra"; cvDirty(); redrawStill(); },
+  "cv-del-extra": (d) => { S.cv.cv.extra.splice(Number(d.i), 1); cvDirty(); redrawStill(); },
+  "cv-add-entry": (d) => { const v = S.cv.cv; v[d.sec] = [...(v[d.sec] || []), blankEntry()]; S.cv.row = d.sec; cvDirty(); redrawStill(); },
+  "cv-del-entry": (d) => { const v = S.cv.cv; v[d.sec].splice(Number(d.i), 1); cvDirty(); redrawStill(); },
+  "cv-move": (d) => { const l = S.cv.cv[d.sec], i = Number(d.i); [l[i - 1], l[i]] = [l[i], l[i - 1]]; cvDirty(); redrawStill(); },
+  "cv-clear-source": () => { Object.assign(S.cv, { source: "", sourceName: "", sourceFound: [], reviewSrc: false }); cvDirty(); const box = document.getElementById("cv-source"); if (box) box.innerHTML = cvSourceHtml(); },
   "cv-ask-reset": () => { S.sheet = { type: "cv-reset" }; renderSheet(); },
   "cv-reset": (d, btn) => busy(btn, async () => {
     const { error } = await sb.from("cv_drafts").delete().eq("student_id", S.user.id);
@@ -4627,6 +4701,7 @@ document.addEventListener("change", async (e) => {
     if (el.checked) set.delete(k); else set.add(k);
     S.cv.excluded = [...set];
     document.querySelectorAll(`[data-cv-ex="${CSS.escape(k)}"]`).forEach((b) => { b.checked = el.checked; });
+    document.querySelectorAll("[data-cv-count]").forEach((s) => { s.textContent = cvCount(s.dataset.cvCount); });
     cvDirty(); return;
   }
   if (el.id === "cv-consent" && S.cv) { S.cv.consent = el.checked ? new Date().toISOString() : null; if (el.checked) { S.cv.aiError = ""; cvDirty(); } return; }
@@ -4638,12 +4713,12 @@ document.addEventListener("change", async (e) => {
       const raw = (await cvReadFile(file)).trim();
       if (raw.replace(/\s/g, "").length < 40) throw new Error("No text could be read from that file. It may be a scanned picture. Type your experience in your own words instead.");
       const r = cvScrub(raw);
-      Object.assign(c, { source: r.text.slice(0, 20000), sourceName: file.name, sourceFound: r.found });
+      Object.assign(c, { source: r.text.slice(0, 20000), sourceName: file.name, sourceFound: r.found, reviewSrc: false });
       cvDirty();
       if (box) box.innerHTML = cvSourceHtml();
     } catch (err) {
       el.value = "";
-      if (box) box.innerHTML = (c.source ? cvSourceHtml() : "") + `<div class="error" role="alert">${esc(err.message)}</div>`;
+      if (box) box.innerHTML = cvSourceHtml() + `<div class="error" role="alert">${esc(err.message)}</div>`;
     }
     return;
   }
