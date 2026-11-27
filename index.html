@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Monash UniBase</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006DAE'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23FFFFFF'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23006DAE'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap">
 <style>
 /* Layout: phone = one column with a top bar and a bottom tab bar; desktop (900px+) = fixed sidebar on the left and a wide content area.
    Look: Monash blue on clean white and cool grey, charcoal text, one button system, flat cards with a hairline border. */
@@ -33,8 +30,8 @@
   --danger-soft: #FCE9EA;
   --shadow: 0 1px 2px rgba(21, 25, 30, .05);
   --raise: 0 1px 2px rgba(21, 25, 30, .05), 0 6px 20px -10px rgba(0, 45, 75, .22);
-  --display: "Archivo", "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --r-sm: 8px;
   --r: 10px;
@@ -540,9 +537,6 @@ a.perk .go { margin-top: auto; font-size: .85rem; font-weight: 600; color: var(-
    =================================================================== */
 :root {
   --bg: #F4F7FC; --surface: #FFFFFF; --sunk: #EEF2F8; --ink: #111A2E; --muted: #667085; --line: #E4E9F2;
-  --display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   --r: 12px; --r-sm: 10px; --r-card: 18px;
   --shadow: 0 1px 2px rgba(17, 26, 46, .04), 0 4px 16px -6px rgba(17, 26, 46, .08);
   --raise: 0 2px 4px rgba(17, 26, 46, .05), 0 12px 28px -12px rgba(17, 26, 46, .22);
@@ -759,7 +753,7 @@ main.wmain { gap: 18px; padding-top: 0; padding-bottom: calc(env(safe-area-inset
 .bubble p { color: #3B4760; font-size: .92rem; margin-top: 8px; }
 .wscreen .mascot { position: relative; z-index: 2; width: 62%; max-width: 280px; margin: auto 0 0; }
 .wact { gap: 12px; }
-.hand { font-family: var(--hand); font-size: 1.6rem; text-align: center; color: var(--ink); transform: rotate(-2deg); line-height: 1.2; }
+.hand { font-family: var(--body); font-style: italic; font-weight: 600; font-size: 1.3rem; text-align: center; color: var(--ink); transform: rotate(-2deg); line-height: 1.2; }
 @media (min-width: 900px) {
   .shell.bare.welcome-on main { max-width: 460px; padding-top: 32px; }
   .wscreen { margin: 0; border-radius: 26px; min-height: 520px; padding-top: 22px; }
@@ -946,6 +940,28 @@ label.check.consent input { margin-top: 2px; }
 .cvpaper .pe-top span, .cvpaper .pd { color: #555; white-space: nowrap; font-size: .8rem; }
 .cvpaper ul { margin: 3px 0 0; padding-left: 18px; }
 .cvpaper li { margin: 1px 0; }
+/* Staff board */
+.thumb .sico { display: grid; place-items: center; }
+.thumb .sico svg { width: 28px; height: 28px; stroke: #fff; }
+.tags i.kind { background: color-mix(in srgb, var(--k) 14%, transparent); color: var(--k); }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kindpick { position: relative; display: block; cursor: pointer; }
+.kindpick input { position: absolute; opacity: 0; pointer-events: none; }
+.kindpick span { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--r); font-weight: 600; font-size: .9rem; min-height: 46px; }
+.kindpick span svg { width: 18px; height: 18px; flex: none; color: var(--k); }
+.kindpick input:checked + span { border-color: var(--k); background: color-mix(in srgb, var(--k) 10%, transparent); }
+.kindpick input:focus-visible + span { outline: 2px solid var(--k); outline-offset: 2px; }
+#sb-form details { border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; }
+#sb-form summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+#sb-form details .pick { margin-top: 8px; max-height: 260px; }
+.reach { display: flex; flex-direction: column; gap: 2px; background: var(--soft); border-radius: var(--r); padding: 10px 12px; }
+.reach:empty { display: none; }
+.staffwhen { display: flex; flex-direction: column; gap: 4px; background: var(--soft); border-radius: var(--r); padding: 10px 12px; }
+.staffwhen .ml { font-size: .92rem; color: var(--ink, inherit); }
+.card.past { opacity: .7; }
+@media (prefers-color-scheme: dark) { .tags i.kind { color: color-mix(in srgb, var(--k) 55%, #fff); } }
+.center-text { text-align: center; }
+.staffmain { display: flex; flex-direction: column; gap: 18px; }
 </style>
 </head>
 <body>
@@ -1177,6 +1193,7 @@ function reset() {
     v3: false, v5: false, v6: false, v7: false, carIndex: 0, postFiles: [], postClub: null, myColours: {}, signups: new Map(), myEvents: [], calMonth: null, calDay: null, post: null, allPosts: false,
     tab: "home", clubFilter: "all", clubSearch: "", perkGroup: "All", perkSearch: "", evView: "upcoming", profileView: null,
     v8: false, certs: [], certView: "mine", vCV: false, cv: null, cvAiOff: false,
+    vStaff: false, staff: null, staffPosts: [], board: null,
     sheet: null, editing: false, formError: "",
     manage: emptyManage(),
     admin: { loaded: false, committee: [], counts: {}, students: null, open: null, error: "" }
@@ -1305,7 +1322,13 @@ async function loadAccount() {
   const probe9 = await sb.from("clubs").select("cover_path").limit(1);
   S.v9 = !probe9.error;
   const probe12 = await sb.from("cv_drafts").select("student_id").limit(1);
-  S.vCV = !probe12.error;        // CV helper (database update 12)          // club pages: cover photo, logo, about, photos
+  S.vCV = !probe12.error;        // CV helper (database update 12)
+  const probe13 = await sb.from("staff_posts").select("id").limit(1);
+  S.vStaff = !probe13.error;     // staff announcement board (database update 13)
+  if (S.vStaff) {
+    const st = await sb.from("staff").select("*").eq("email", String(S.user.email || "").toLowerCase()).maybeSingle();
+    S.staff = st.data || null;
+  }
   const [p, a] = await Promise.all([
     sb.from("students").select("*").eq("id", uid).maybeSingle(),
     sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle()
@@ -1313,6 +1336,12 @@ async function loadAccount() {
   if (p.error) throw p.error;
   if (a.error) throw a.error;
   S.profile = p.data; S.isAdmin = !!a.data;
+
+  // Lecturers and tutors (staff sign-up, or on the staff list without a student record) get the staff page only.
+  if (!S.profile && (S.staff || (S.user.user_metadata || {}).account_type === "staff")) {
+    if (S.staff) await loadStaffPosts();
+    S.phase = "staff"; return;
+  }
 
   // First login after sign-up: create the student record from the sign-up answers.
   if (!S.profile) {
@@ -1369,6 +1398,7 @@ async function loadData() {
       .sort((x, y) => new Date(x.event_start) - new Date(y.event_start));
   }
   if (S.v8) await loadCerts();
+  if (S.vStaff) await loadStaffPosts().catch(() => { S.staffPosts = []; });
   S.toCheck = {};
   if (k.data.length) {
     const p = await sb.from("memberships").select("club_id").eq("status", "pending").in("club_id", k.data.map((r) => r.club_id));
@@ -1471,6 +1501,7 @@ async function loadAdmin() {
   S.admin.counts = {};
   for (const r of m.data || []) { const c = (S.admin.counts[r.club_id] ||= { active: 0, pending: 0 }); if (r.status in c) c[r.status]++; }
   S.admin.students = s.count ?? null;
+  if (S.vStaff) { const st = await sb.from("staff").select("*").order("name"); S.admin.staff = st.data || []; }
   S.admin.loaded = true;
   render();
 }
@@ -1535,6 +1566,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>',
   cv: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="9" r="2.4"/><path d="M8.3 15.2c.8-1.5 2-2.2 3.7-2.2s2.9.7 3.7 2.2M9 18.3h6"/>',
+  board: '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a3.5 3.5 0 0 1 0 6M18.5 6.5a7 7 0 0 1 0 11"/>',
   profile: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ""}</svg>`;
@@ -1690,7 +1722,7 @@ function downloadIcs(a) {
   const fold = (l) => (l.length <= 73 ? l : l.match(/.{1,73}/g).join("\r\n "));
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Clubs app//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
     `UID:post-${a.id}@clubs-app`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(s)}`, `DTEND:${icsDate(e)}`,
-    `SUMMARY:${icsText(a.title + " (" + clubName(a.club_id) + ")")}`, a.location ? `LOCATION:${icsText(a.location)}` : "",
+    `SUMMARY:${icsText(a.title + " (" + (a.from || clubName(a.club_id)) + ")")}`, a.location ? `LOCATION:${icsText(a.location)}` : "",
     `DESCRIPTION:${icsText(a.body)}`, "END:VEVENT", "END:VCALENDAR"].filter(Boolean).map(fold).join("\r\n");
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
   const link = document.createElement("a");
@@ -1701,7 +1733,7 @@ function downloadIcs(a) {
 function googleCalUrl(a) {
   const [s, e] = eventTimes(a);
   return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
-    action: "TEMPLATE", text: a.title + " (" + clubName(a.club_id) + ")", dates: icsDate(s) + "/" + icsDate(e),
+    action: "TEMPLATE", text: a.title + " (" + (a.from || clubName(a.club_id)) + ")", dates: icsDate(s) + "/" + icsDate(e),
     details: a.body || "", location: a.location || "" }).toString();
 }
 const calButtons = (a) => `<div class="row">
@@ -1885,6 +1917,21 @@ function viewAuth() {
       <p class="meta"><button class="link" data-act="auth-view" data-view="login">Back to log in</button></p>
     </main>`;
   }
+  if (S.authView === "staff-signup") {
+    return `<main>
+      <button class="link backbtn" data-act="auth-view" data-view="welcome">Back</button>
+      <div class="ahead"><div class="stack"><h1>Staff sign-up</h1>
+      <p class="lead">For lecturers and tutors posting announcements to students. Use the email the ${esc(CONFIG.APP_NAME)} admin added to the staff list.</p></div>${art("events", "peek")}</div>
+      ${err}
+      <form data-form="staff-signup" novalidate class="aform">
+        <label>Staff email<input name="email" id="ss-email" type="email" value="${val("email")}" required autocomplete="email" placeholder="e.g. tan.meiling@monash.edu"></label>
+        <label>Password <small>At least 8 characters.</small>
+          <input name="password" id="ss-pass" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn wide">Create staff account</button>
+      </form>
+      <p class="meta">Already signed up? <button class="link" data-act="auth-view" data-view="login">Log in</button></p>
+    </main>`;
+  }
   if (S.authView === "signup1") {
     return `<main>
       <div class="ahead"><div class="stack"><span class="steps">Step 1 of 2</span><h1>Create your account</h1>
@@ -1930,16 +1977,17 @@ function viewAuth() {
       <div class="stack wact">
         <button class="btn wide" data-act="auth-view" data-view="signup1">Create an account</button>
         <button class="btn ghost wide" data-act="auth-view" data-view="login">I already have an account</button>
+        <p class="meta center-text">Lecturer or tutor? <button class="link" data-act="auth-view" data-view="staff-signup">Staff sign-up</button></p>
       </div>
       <p class="hand">Different journeys, same amazing community. <span aria-hidden="true">♡</span></p>
     </main>`;
   }
   return `<main>
     <button class="link backbtn" data-act="auth-view" data-view="welcome">Back</button>
-    <div class="ahead"><div class="stack"><h1>Log in</h1><p class="lead">Use your Monash student email.</p></div>${art("events", "peek")}</div>
+    <div class="ahead"><div class="stack"><h1>Log in</h1><p class="lead">Use your Monash email.</p></div>${art("events", "peek")}</div>
     ${err}
     <form data-form="login" novalidate class="aform">
-      <label>Student email<input name="email" id="l-email" type="email" required autocomplete="email" value="${val("email")}"></label>
+      <label>Monash email<input name="email" id="l-email" type="email" required autocomplete="email" value="${val("email")}"></label>
       <label>Password<input name="password" id="l-pass" type="password" required autocomplete="current-password"></label>
       <button class="btn wide">Log in</button>
     </form>
@@ -1971,7 +2019,7 @@ function viewProfileSetup() {
 function viewHome() {
   const p = S.profile, th = ownTheme();
   const ini = ((p.first_name || "")[0] || "") + ((p.last_name || "")[0] || "");
-  const fresh = S.feed.some((a) => Date.now() - new Date(a.created_at).getTime() < 3 * 864e5);
+  const fresh = [...S.feed, ...staffFeed()].some((a) => Date.now() - new Date(a.created_at).getTime() < 3 * 864e5);
   const byWhen = (a) => (a.event_start ? new Date(a.event_start).getTime() : 9e15 - new Date(a.created_at).getTime());
   const items = [...S.feed].sort((x, y) => byWhen(x) - byWhen(y)).slice(0, 4);
   const joined = activeIds().length > 0;
@@ -1998,6 +2046,7 @@ function viewHome() {
         <section class="promo"><div class="promo-text"><h2>Make the most of your Monash journey <span aria-hidden="true">✨</span></h2>
           <button class="btn small white" data-act="tab" data-tab="clubs">Explore ${icon("arrow")}</button></div>${mascot("home-banner")}</section>
         <nav class="tiles" aria-label="Shortcuts">${tile("clubs", "Clubs", "#2E9E6A")}${tile("events", "Events", "#E0436B")}${tile("perks", "Perks", "#EE8A1C")}${tile("certs", "Certificates", "#7B5CE6")}</nav>
+        ${staffHomeHtml()}
         <section class="stack"><div class="sec-head"><h2 id="h-posts">What's happening</h2>${S.feed.length ? `<button class="see" data-act="open-notes">See all</button>` : ""}</div>${happening}</section>
       </div>
       <div>
@@ -2560,6 +2609,18 @@ function viewAdmin() {
       <p class="lead">${a.students ?? "–"} student${a.students === 1 ? "" : "s"} signed up · ${S.clubs.length} club${S.clubs.length === 1 ? "" : "s"}</p></div>
     ${a.error ? `<div class="error" role="alert">${esc(a.error)}</div>` : ""}
     <div class="stack"><h2>Clubs</h2>${clubs || `<div class="empty">${emptyArt()}<p>No clubs yet. Add the first one below.</p></div>`}</div>
+    ${S.vStaff ? `<div class="stack"><h2>Lecturers and tutors</h2>
+      <p class="meta">People on this list can post on the staff board. They sign up with “Lecturer or tutor? Staff sign-up” on the welcome screen, using the same email.</p>
+      ${(a.staff || []).length ? `<div class="card stack">${a.staff.map((t) => `<div class="row between"><div class="grow"><strong>${esc(t.name)}</strong>
+          <div class="meta">${esc([t.role, t.school && schoolShort(t.school)].filter(Boolean).join(" · ") || "Staff")} · ${esc(t.email)}</div></div>
+          <button class="btn danger small" data-act="remove-staff" data-email="${esc(t.email)}">Remove</button></div>`).join("")}</div>` : `<p class="meta">No staff added yet.</p>`}
+      <form data-form="add-staff" novalidate class="card">
+        <label>Staff email<input name="email" id="st-email" type="email" required autocomplete="off" placeholder="e.g. tan.meiling@monash.edu"></label>
+        <label>Name as students should see it<input name="name" id="st-name" required maxlength="120" placeholder="e.g. Dr Tan Mei Ling"></label>
+        <div class="two"><label>Role<select name="role" id="st-role"><option>Lecturer</option><option>Tutor</option><option>Unit coordinator</option><option>School office</option><option value="">Other</option></select></label>
+          <label>School <small>Optional</small><select name="school" id="st-school"><option value="">-</option>${CONFIG.SCHOOLS.map((x) => `<option>${esc(x)}</option>`).join("")}</select></label></div>
+        <button class="btn" style="align-self:flex-start">Add to staff list</button>
+      </form></div>` : ""}
     <div class="stack">
       <h2>Add a club</h2>
       <form data-form="add-club" novalidate class="card">
@@ -3203,6 +3264,202 @@ function cvInput(el) {
   cvDirty();
 }
 
+/* ---------------------------------------------------------------------
+   Staff announcement board (database update 13)
+   Lecturers and tutors post to students by year, school, major and minor.
+   --------------------------------------------------------------------- */
+const STAFF_KINDS = {
+  notice: { label: "Notice", colour: "#1F5BC4", ico: "board" },
+  seminar: { label: "Seminar or talk", colour: "#7B5CE6", ico: "events" },
+  replacement: { label: "Replacement class", colour: "#D9730D", ico: "clock" },
+  cancelled: { label: "Class cancelled", colour: "#C2262E", ico: "bell" }
+};
+const staffKind = (p) => STAFF_KINDS[p.kind] || STAFF_KINDS.notice;
+const canPostStaff = () => !!(S.vStaff && (S.staff || S.isAdmin));
+async function loadStaffPosts() {
+  if (!S.vStaff) { S.staffPosts = []; return; }
+  const { data, error } = await sb.from("staff_posts").select("*").order("created_at", { ascending: false }).limit(150);
+  if (error) throw error;
+  S.staffPosts = data || [];
+}
+// Still worth showing? Classes and talks leave once they are over; plain notices after 30 days.
+function staffCurrent(p) {
+  if (p.event_start) return new Date(p.event_end || new Date(new Date(p.event_start).getTime() + 3600000)) > new Date();
+  return Date.now() - new Date(p.created_at).getTime() < 30 * 864e5;
+}
+// The database already sends a student only their own posts. Staff and the admin get every post,
+// so Home checks the audience again against their own profile.
+function staffFitsMe(p) {
+  const s = S.profile;
+  if (!s) return false;
+  const has = (list, ...v) => !(list || []).length || v.some((x) => x && list.includes(x));
+  return has(p.years, Number(s.year)) && has(p.schools, s.school) && has(p.majors, s.major, s.major2) && has(p.minors, s.minor, s.minor2);
+}
+const staffFeed = () => (S.staffPosts || []).filter((p) => staffCurrent(p) && staffFitsMe(p))
+  .sort((x, y) => (x.event_start ? new Date(x.event_start) : 9e15) - (y.event_start ? new Date(y.event_start) : 9e15) || new Date(y.created_at) - new Date(x.created_at));
+const schoolShort = (s) => (CONFIG.SCHOOL_THEMES[s] && CONFIG.SCHOOL_THEMES[s].label) || s.replace(/^School of /, "");
+const listText = (a) => (a.length <= 2 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+function staffAudienceText(p) {
+  const y = [...(p.years || [])].sort(), sc = p.schools || [], mj = p.majors || [], mn = p.minors || [];
+  if (!y.length && !sc.length && !mj.length && !mn.length) return "All students";
+  const bits = [y.length ? "Year " + listText(y.map(String)) : "All years"];
+  if (sc.length) bits.push(listText(sc.map(schoolShort)));
+  if (mj.length) bits.push(listText(mj) + " major" + (mj.length > 1 ? "s" : ""));
+  if (mn.length) bits.push(listText(mn) + " minor" + (mn.length > 1 ? "s" : ""));
+  return bits.join(" · ");
+}
+function staffWhen(p) {
+  if (!p.event_start) return "";
+  const s = new Date(p.event_start), e = p.event_end ? new Date(p.event_end) : null;
+  return s.toLocaleDateString("en-MY", { weekday: "short", day: "numeric", month: "short" }) + ", " + tm(s)
+    + (e ? " – " + (e.toDateString() === s.toDateString() ? tm(e) : dayMon(e) + " " + tm(e)) : "");
+}
+const staffThumb = (p) => { const k = staffKind(p); return `<span class="cthumb" style="--c:${k.colour}"><span class="sico">${icon(k.ico)}</span></span>`; };
+const staffBy = (p) => p.author_name + (p.author_role ? " · " + p.author_role : "");
+function staffRow(p) {
+  const line = p.event_start ? staffWhen(p) + (p.location ? " • " + p.location : "") : staffBy(p) + " • " + when(p.created_at);
+  return `<button class="lrow" data-act="open-staff-post" data-id="${p.id}"><span class="thumb">${staffThumb(p)}</span>
+    <span class="grow"><b>${esc(p.title)}</b><span class="meta">${esc(line)}</span>
+      <span class="tags"><i style="--k:${staffKind(p).colour}" class="kind">${esc(staffKind(p).label)}</i>${p.event_start ? `<i>${esc(p.author_name)}</i>` : ""}</span></span>${icon("chev")}</button>`;
+}
+function staffHomeHtml() {
+  if (!S.vStaff) return "";
+  const list = staffFeed();
+  if (!list.length) return "";
+  return `<section class="stack" aria-labelledby="h-staff"><div class="sec-head"><h2 id="h-staff">From lecturers &amp; tutors</h2>
+      ${list.length > 3 ? `<button class="see" data-act="open-board">See all ${list.length}</button>` : ""}</div>
+    <div class="stack tight">${list.slice(0, 3).map(staffRow).join("")}</div></section>`;
+}
+// Calendar files for a class or talk reuse the club event helpers.
+const staffCal = (p) => ({ ...p, id: "s" + p.id, from: p.author_name });
+function staffPostSheet(p) {
+  if (!p) return `<h2>Not available</h2><p class="meta">This announcement has been removed.</p>`;
+  const k = staffKind(p), c = staffCal(p), mine = S.isAdmin || (S.staff && p.author_id === S.user.id);
+  return `<div class="row"><span class="chip" style="background:color-mix(in srgb, ${k.colour} 14%, transparent);color:${k.colour}">${esc(k.label)}</span></div>
+    <h2>${esc(p.title)}</h2>
+    <p class="meta"><b>${esc(p.author_name)}</b>${p.author_role ? " · " + esc(p.author_role) : ""} · posted ${when(p.created_at)}${p.updated_at && new Date(p.updated_at) - new Date(p.created_at) > 60000 ? " (edited)" : ""}</p>
+    ${p.event_start ? `<div class="staffwhen"><span class="ml">${icon("clock")}${esc(staffWhen(p))}</span>${p.location ? `<span class="ml">${icon("pin")}${esc(p.location)}</span>` : ""}</div>` : ""}
+    <p class="post-body">${esc(p.body)}</p>
+    ${p.link ? `<a class="btn ghost wide" href="${esc(p.link)}" target="_blank" rel="noopener">Open link</a>` : ""}
+    ${p.event_start && staffCurrent(p) && p.kind !== "cancelled" ? `<div class="row">
+      <button class="btn ghost small" data-act="staff-ics" data-id="${p.id}">Add to Apple / Outlook calendar</button>
+      <a class="btn ghost small" href="${esc(googleCalUrl(c))}" target="_blank" rel="noopener">Add to Google Calendar</a></div>` : ""}
+    ${mine ? `<p class="meta">Sent to: ${esc(staffAudienceText(p))}</p>` : ""}`;
+}
+
+// The posting form, used by staff (their own page) and by the admin and staff who are also students (Staff board tab).
+function boardState() { return (S.board ||= { editing: null, reach: null }); }
+function staffCoursesHtml(schools, picked) {
+  if (!schools.length) return `<p class="meta">Tick a school above to pick majors or minors too.</p>`;
+  const box = (kind, v, i) => `<label class="check"><input type="checkbox" name="sb_${kind}" value="${esc(v)}" ${picked[kind].includes(v) ? "checked" : ""} id="sb-${kind}-${i}"> ${esc(v)}</label>`;
+  let n = 0;
+  const group = (kind, title) => schools.map((s) => {
+    const c = CONFIG.COURSES[s] || {}, list = (kind === "minor" ? (c.minors || c.majors) : c.majors) || [];
+    return list.length ? `<details ${list.some((v) => picked[kind].includes(v)) ? "open" : ""}><summary>${esc(title)} · ${esc(schoolShort(s))}</summary>
+      <div class="pick">${list.map((v) => box(kind, v, n++)).join("")}</div></details>` : "";
+  }).join("");
+  return `<div class="stack tight"><b>Majors <small class="meta">(none ticked = any major)</small></b>${group("major", "Majors")}</div>
+    <div class="stack tight"><b>Minors <small class="meta">(none ticked = any minor)</small></b>${group("minor", "Minors")}</div>`;
+}
+function staffFormHtml() {
+  const b = boardState(), e = b.editing ? (S.staffPosts || []).find((p) => p.id === b.editing) : null;
+  const d = e || { kind: "notice", years: [], schools: [], majors: [], minors: [] };
+  const local = (iso) => (iso ? isoLocalDay(iso) : ""), hm = (iso) => (iso ? new Date(iso).toTimeString().slice(0, 5) : "");
+  const picked = { major: d.majors || [], minor: d.minors || [] };
+  return `<form data-form="staff-post" novalidate class="card stack" id="sb-form">
+    ${e ? `<div class="row between"><b>Editing: ${esc(e.title)}</b><button type="button" class="btn quiet small" data-act="staff-edit-cancel">Cancel</button></div>` : ""}
+    <fieldset class="aud"><legend>What is it?</legend><div class="kinds">
+      ${Object.entries(STAFF_KINDS).map(([k, v]) => `<label class="kindpick" style="--k:${v.colour}"><input type="radio" name="kind" value="${k}" ${d.kind === k ? "checked" : ""}> <span>${icon(v.ico)}${esc(v.label)}</span></label>`).join("")}
+    </div></fieldset>
+    <label>Title<input name="title" id="sb-title" required maxlength="150" value="${esc(d.title || "")}" placeholder="e.g. AICB school seminar"></label>
+    <label>Message<textarea name="body" id="sb-body" required maxlength="4000" style="min-height:120px" placeholder="What students need to know">${esc(d.body || "")}</textarea></label>
+    <div class="stack tight"><b>Date and time <small class="meta">Optional. Add it for seminars and classes so students can put it in their calendar.</small></b>
+      <div class="two"><label>Date<input type="date" name="date" id="sb-date" value="${local(d.event_start)}"></label>
+        <label>Room or place<input name="location" id="sb-loc" maxlength="200" value="${esc(d.location || "")}" placeholder="e.g. 4-5-12 or Zoom"></label></div>
+      <div class="two"><label>Starts<input type="time" name="start" id="sb-start" value="${hm(d.event_start)}"></label>
+        <label>Ends<input type="time" name="end" id="sb-end" value="${hm(d.event_end)}"></label></div></div>
+    <label>Link <small>Optional, e.g. a registration form or Zoom link.</small><input name="link" id="sb-link" type="url" maxlength="500" value="${esc(d.link || "")}" placeholder="https://"></label>
+    <fieldset class="aud"><legend>Who should see this?</legend>
+      <p class="meta">Leave a group unticked to include everyone in it. Students must match every group you tick.</p>
+      <div class="stack tight"><b>Year</b><div class="row">${[1, 2, 3, 4, 5].map((y) => `<label class="check"><input type="checkbox" name="sb_year" value="${y}" ${(d.years || []).includes(y) ? "checked" : ""}> Year ${y}</label>`).join("")}</div></div>
+      <div class="stack tight"><b>School</b><div class="pick">${CONFIG.SCHOOLS.map((s, i) => `<label class="check"><input type="checkbox" name="sb_school" value="${esc(s)}" ${(d.schools || []).includes(s) ? "checked" : ""} id="sb-school-${i}"> ${esc(s)}</label>`).join("")}</div></div>
+      <div id="sb-courses" class="stack">${staffCoursesHtml(d.schools || [], picked)}</div>
+      <div class="reach" id="sb-reach" aria-live="polite">${staffReachHtml()}</div>
+    </fieldset>
+    <button class="btn wide">${e ? "Save changes" : "Post to students"}</button>
+  </form>`;
+}
+function staffPicked(form) {
+  const all = (n) => [...form.querySelectorAll(`input[name=${n}]:checked`)].map((b) => b.value);
+  const schools = all("sb_school");
+  // Only keep majors and minors that belong to a ticked school.
+  const inSchools = (kind) => new Set(schools.flatMap((s) => { const c = CONFIG.COURSES[s] || {}; return (kind === "minor" ? (c.minors || c.majors) : c.majors) || []; }));
+  const mj = inSchools("major"), mn = inSchools("minor");
+  return { years: all("sb_year").map(Number), schools, majors: all("sb_major").filter((v) => mj.has(v)), minors: all("sb_minor").filter((v) => mn.has(v)) };
+}
+function staffReachHtml() {
+  const r = boardState().reach;
+  if (!r) return "";
+  return `<b>${esc(r.text)}</b>${r.count != null ? `<span class="meta">${r.count} student${r.count === 1 ? "" : "s"} in the app match right now.</span>` : ""}`;
+}
+let reachTimer = null;
+function updateReach() {
+  const form = document.getElementById("sb-form");
+  if (!form) return;
+  const a = staffPicked(form), b = boardState();
+  b.reach = { text: "Goes to: " + staffAudienceText(a), count: b.reach && b.reach.count };
+  const box = document.getElementById("sb-reach"); if (box) box.innerHTML = staffReachHtml();
+  clearTimeout(reachTimer);
+  reachTimer = setTimeout(async () => {
+    const { data, error } = await sb.rpc("staff_audience_count", { p_years: a.years, p_schools: a.schools, p_majors: a.majors, p_minors: a.minors });
+    if (error || data == null) return;
+    b.reach = { text: "Goes to: " + staffAudienceText(a), count: data };
+    const el = document.getElementById("sb-reach"); if (el) el.innerHTML = staffReachHtml();
+  }, 350);
+}
+function staffListHtml() {
+  const mine = (S.staffPosts || []).filter((p) => S.isAdmin || p.author_id === S.user.id);
+  if (!mine.length) return `<div class="empty">${emptyArt()}<p>Nothing posted yet. Your announcements will show here.</p></div>`;
+  return mine.map((p) => { const k = staffKind(p);
+    return `<div class="card stack tight${staffCurrent(p) ? "" : " past"}">
+      <div class="row between"><span class="chip" style="background:color-mix(in srgb, ${k.colour} 14%, transparent);color:${k.colour}">${esc(k.label)}</span>
+        ${staffCurrent(p) ? "" : `<span class="chip off">${p.event_start ? "Over" : "Older than 30 days"}</span>`}</div>
+      <h3>${esc(p.title)}</h3>
+      <p class="meta">${p.event_start ? esc(staffWhen(p)) + (p.location ? " · " + esc(p.location) : "") + " · " : ""}posted ${when(p.created_at)}${S.isAdmin && p.author_id !== S.user.id ? " by " + esc(p.author_name) : ""}</p>
+      <p class="meta">Sent to: ${esc(staffAudienceText(p))}</p>
+      <div class="row"><button class="btn ghost small" data-act="open-staff-post" data-id="${p.id}">View</button>
+        <button class="btn quiet small" data-act="staff-edit" data-id="${p.id}">Edit</button>
+        <button class="btn danger small" data-act="ask-delete-staff-post" data-id="${p.id}">Delete</button></div>
+    </div>`; }).join("");
+}
+function viewBoard() {
+  if (!S.vStaff) return `${pageHead("board", "Staff board", "")}<div class="empty">${emptyArt()}<p>Run database update 13 (staff board) first.</p></div>`;
+  return `${pageHead("board", "Staff announcements", "Reach students by year, school, major and minor instead of emailing.")}
+    ${staffFormHtml()}
+    <section class="stack"><h2>${S.isAdmin ? "All staff posts" : "Your posts"}</h2>${staffListHtml()}</section>
+    <p class="meta">Students see your post on their Home page under “From lecturers &amp; tutors” until the class or talk is over, or for 30 days if it has no date.</p>`;
+}
+// What a lecturer or tutor sees after logging in (staff who are not also students).
+function viewStaffHome() {
+  const email = esc(S.user.email);
+  if (!S.vStaff) return `<main><h1>Staff board coming soon</h1><p class="lead">The staff board isn't switched on yet. Please check back later.</p>
+    <button class="btn quiet wide" data-act="logout">Log out</button></main>`;
+  if (!S.staff) return `<main><div class="ahead"><div class="stack"><h1>Almost there</h1>
+      <p class="lead">Your account is ready, but <strong>${email}</strong> isn't on the staff list yet. Ask the ${esc(CONFIG.APP_NAME)} admin to add you, then tap Check again.</p></div>${art("events", "peek")}</div>
+    <button class="btn wide" data-act="reload">Check again</button>
+    <button class="btn quiet wide" data-act="logout">Log out</button></main>`;
+  return `<main class="staffmain">
+    <div class="row between"><div class="grow"><h1>Hi, ${esc(S.staff.name)}</h1><p class="meta">${esc([S.staff.role, S.staff.school].filter(Boolean).join(" · ") || "Staff")} · ${email}</p></div></div>
+    ${viewBoard()}
+    <div class="row"><button class="btn quiet small" data-act="ask-password">Change password</button><button class="btn danger small" data-act="logout">Log out</button></div>
+  </main>`;
+}
+async function refreshStaff() {
+  await loadStaffPosts();
+  if (S.phase === "staff") { render(); return; }
+  if (!S.sheet) render();
+}
+
 function viewProfile() {
   if (S.editing || S.profileView === "settings") return viewSettings();
   const p = S.profile;
@@ -3221,10 +3478,11 @@ function viewProfile() {
       ${mrow("clubs", "My Clubs", plural(nClubs, "club"), "my-clubs", "#E0436B")}
       ${mrow("perks", "My Saved Perks", nSaved + " saved", "my-perks", "#D9A000")}
     </div>
-    ${S.committee.length || S.isAdmin ? `<section class="stack tools-menu" aria-labelledby="h-tools"><h2 id="h-tools">Committee tools</h2><div class="card menu">
-      ${mrow("post", "Post an announcement or event", "", "go-tool\" data-tab=\"post", "#1F5BC4")}
+    ${S.committee.length || S.isAdmin || canPostStaff() ? `<section class="stack tools-menu" aria-labelledby="h-tools"><h2 id="h-tools">${S.committee.length || S.isAdmin ? "Committee tools" : "Staff tools"}</h2><div class="card menu">
+      ${S.committee.length || S.isAdmin ? mrow("post", "Post an announcement or event", "", "go-tool\" data-tab=\"post", "#1F5BC4") : ""}
       ${S.committee.length ? mrow("manage", "Manage my club", (() => { const w = Object.values(S.toCheck).reduce((a, b) => a + b, 0); return w ? `<span class="chip bad">${w} to check</span>` : ""; })(), "go-tool\" data-tab=\"manage", "#1F5BC4") : ""}
       ${S.isAdmin ? mrow("admin", "Admin", "", "go-tool\" data-tab=\"admin", "#1F5BC4") : ""}
+      ${canPostStaff() ? mrow("board", "Staff announcements", "", "go-tool\" data-tab=\"board", "#7B5CE6") : ""}
     </div></section>` : ""}
     <div class="card menu">
       ${mrow("gear", "Settings", "", "settings", "#5B6576")}
@@ -3335,8 +3593,21 @@ function viewSheet() {
     body = `<div class="done">${art(s.img, "dart")}<h2>${esc(s.title)}</h2><p class="meta">${esc(s.text)}</p></div>`;
   } else if (s.type === "notes") {
     close = "Close";
-    body = `<h2>Announcements</h2>${S.feed.length ? `<div class="stack tight">${S.feed.slice(0, 20).map(postRow).join("")}</div>`
-      : `<p class="meta">Nothing yet. Posts from your clubs show up here.</p>`}`;
+    const sf = staffFeed();
+    body = `<h2>Announcements</h2>${sf.length ? `<h3>From lecturers &amp; tutors</h3><div class="stack tight">${sf.slice(0, 20).map(staffRow).join("")}</div>${S.feed.length ? "<h3>From your clubs</h3>" : ""}` : ""}
+      ${S.feed.length ? `<div class="stack tight">${S.feed.slice(0, 20).map(postRow).join("")}</div>`
+      : sf.length ? "" : `<p class="meta">Nothing yet. Posts from your clubs and lecturers show up here.</p>`}`;
+  } else if (s.type === "board") {
+    close = "Close";
+    const sf = staffFeed();
+    body = `<h2>From lecturers &amp; tutors</h2>${sf.length ? `<div class="stack tight">${sf.map(staffRow).join("")}</div>` : `<p class="meta">Nothing right now.</p>`}`;
+  } else if (s.type === "staff-post") {
+    close = "Close";
+    body = staffPostSheet((S.staffPosts || []).find((p) => p.id === s.id));
+  } else if (s.type === "delete-staff-post") {
+    const p = (S.staffPosts || []).find((x) => x.id === s.id) || {};
+    body = `<h2>Delete “${esc(p.title || "this post")}”?</h2><p class="lead">Students will no longer see it. This can't be undone.</p>
+      ${err}<button class="btn danger wide" data-act="delete-staff-post" data-id="${s.id}">Delete</button>`;
   } else if (s.type === "help") {
     close = "Close";
     body = `<h2>Help &amp; Support</h2>
@@ -3440,6 +3711,7 @@ function render() {
   }
   if (recovering && S.user) { app.className = "shell bare"; app.innerHTML = `<header class="topbar">${brand}</header>${viewRecovery()}`; overlay.innerHTML = ""; return; }
   if (S.phase === "auth") { app.className = "shell bare" + (S.authView === "welcome" ? " welcome-on" : ""); app.innerHTML = (S.authView === "welcome" ? "" : `<header class="topbar">${brand}</header>`) + viewAuth(); overlay.innerHTML = ""; return; }
+  if (S.phase === "staff") { app.className = "shell bare"; app.innerHTML = `<header class="topbar">${brand}</header>${viewStaffHome()}`; overlay.innerHTML = viewSheet(); afterRender(); return; }
   if (S.phase === "profile") { app.className = "shell bare"; app.innerHTML = `<header class="topbar">${brand}</header>${viewProfileSetup()}`; overlay.innerHTML = ""; return; }
 
   // Phone: Home, Clubs, Events, Perks, Certs, Profile. Committee tools (Post, Manage, Admin) live in Profile on a phone
@@ -3449,13 +3721,14 @@ function render() {
   if (S.committee.length || S.isAdmin) tabs.push(["post", "Post"]);
   if (S.committee.length) tabs.push(["manage", waiting ? `Manage (${waiting})` : "Manage"]);
   if (S.isAdmin) tabs.push(["admin", "Admin"]);
+  if (canPostStaff()) tabs.push(["board", "Staff board"]);
   tabs.push(["profile", waiting ? `Profile (${waiting})` : "Profile"]);
-  const TOOLS = ["post", "manage", "admin"];
-  const view = (S.pay ? viewPay : S.post ? viewPost : { home: viewHome, clubs: viewClubs, events: viewEvents, post: viewPostTab, manage: viewManage, admin: viewAdmin, perks: viewPerks, certs: viewCerts, cv: viewCV, profile: viewProfile }[S.tab])();
+  const TOOLS = ["post", "manage", "admin", "board"];
+  const view = (S.pay ? viewPay : S.post ? viewPost : { home: viewHome, clubs: viewClubs, events: viewEvents, post: viewPostTab, manage: viewManage, admin: viewAdmin, board: viewBoard, perks: viewPerks, certs: viewCerts, cv: viewCV, profile: viewProfile }[S.tab])();
   const onHero = false;
   const cur = (k) => S.tab === k || (k === "profile" && TOOLS.includes(S.tab));
   const meIni = ((S.profile.first_name || "")[0] || "") + ((S.profile.last_name || "")[0] || "");
-  const narrow = S.pay || S.post || S.tab === "post" || (S.tab === "profile" && (S.editing || S.profileView === "settings")) || (S.tab === "clubs" && S.clubPage != null) || S.tab === "cv";
+  const narrow = S.pay || S.post || S.tab === "post" || S.tab === "board" || (S.tab === "profile" && (S.editing || S.profileView === "settings")) || (S.tab === "clubs" && S.clubPage != null) || S.tab === "cv";
   app.className = "shell";
   app.innerHTML = `<header class="topbar${onHero ? " hero-mode on-hero" : ""}">${brand}<button class="me" data-act="tab" data-tab="profile" aria-label="Your profile, ${esc(S.profile.email)}">${esc(meIni.toUpperCase() || "ME")}</button></header>
     <main${narrow ? ' class="narrow"' : ""}>${view}</main>
@@ -3487,6 +3760,7 @@ function syncTopbar() {
 window.addEventListener("scroll", syncTopbar, { passive: true });
 function afterRender() {
   loadPics();
+  if (document.getElementById("sb-form")) updateReach();
   syncTopbar();
   const car = document.getElementById("ann-carousel");
   if (car) {
@@ -3591,6 +3865,7 @@ function goTab(tab) {
     S.manage = emptyManage();
   }
   if (tab === "admin") { render(); loadData().then(loadAdmin).catch((e) => toast(friendly(e))); return; }
+  if (tab === "board") { S.board = null; loadStaffPosts().then(() => { if (S.tab === "board" && !S.sheet) render(); }).catch((e) => toast(friendly(e))); }
   if (tab === "cv") {
     if (!S.cv) S.cv = cvEmptyState();
     loadCV().then(() => { if (S.tab === "cv" && !S.sheet) render(); }).catch((e) => { S.cv.error = friendly(e); render(); });
@@ -3763,6 +4038,24 @@ const actions = {
   },
   "ev-view": (d) => { S.evView = d.view; render(); },
   "open-notes": () => { S.sheet = { type: "notes" }; renderSheet(); },
+  "open-board": () => { S.sheet = { type: "board" }; renderSheet(); },
+  "open-staff-post": (d) => { S.sheet = { type: "staff-post", id: Number(d.id) }; renderSheet(); },
+  "staff-ics": (d) => { const p = (S.staffPosts || []).find((x) => x.id === Number(d.id)); if (p) downloadIcs(staffCal(p)); },
+  "staff-edit": (d) => { boardState().editing = Number(d.id); S.board.reach = null; S.sheet = null; render(); document.getElementById("sb-form").scrollIntoView({ behavior: "smooth" }); },
+  "staff-edit-cancel": () => { boardState().editing = null; S.board.reach = null; render(); },
+  "ask-delete-staff-post": (d) => { S.sheet = { type: "delete-staff-post", id: Number(d.id) }; renderSheet(); },
+  "delete-staff-post": (d, btn) => busy(btn, async () => {
+    const id = Number(d.id);
+    const { error } = await sb.from("staff_posts").delete().eq("id", id);
+    if (error) { S.sheet.error = friendly(error); renderSheet(); return; }
+    if (S.board && S.board.editing === id) S.board.editing = null;
+    S.sheet = null; await refreshStaff(); renderSheet(); toast("Deleted");
+  }),
+  "remove-staff": (d, btn) => busy(btn, async () => {
+    const { error } = await sb.from("staff").delete().eq("email", d.email);
+    if (error) { toast(friendly(error)); return; }
+    await loadAdmin(); toast("Removed from the staff list. Their old posts stay until deleted.");
+  }),
   "help": () => { S.sheet = { type: "help" }; renderSheet(); },
   "settings": () => { S.profileView = "settings"; render(); window.scrollTo(0, 0); },
   "settings-back": () => { S.profileView = null; render(); window.scrollTo(0, 0); },
@@ -4230,6 +4523,48 @@ const forms = {
     if (error) return fail(friendly(error));
     await loadData(); await loadManage(clubId); toast("Fee details saved");
   },
+  "staff-signup": async (f) => {
+    const email = (f.email || "").trim().toLowerCase();
+    S.draft = { email };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { S.authError = "Enter a valid email address."; render(); return; }
+    if ((f.password || "").length < 8) { S.authError = "Choose a password with at least 8 characters."; render(); return; }
+    const opts = { data: { account_type: "staff" } };
+    if (/^https?:$/.test(location.protocol)) opts.emailRedirectTo = location.origin + location.pathname;
+    const { data, error } = await sb.auth.signUp({ email, password: f.password, options: opts });
+    if (error) { S.authError = friendly(error); render(); return; }
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      S.authError = "An account with this email already exists. Log in instead."; S.authView = "login"; render(); return;
+    }
+    if (!data.session) { S.pendingEmail = email; S.authView = "check"; S.authError = ""; render(); }
+  },
+  "staff-post": async (f, form) => {
+    const b = boardState();
+    if (!f.title.trim() || !f.body.trim()) { toast("Write a title and a message."); return; }
+    const row = { kind: f.kind || "notice", title: f.title.trim(), body: f.body.trim(), location: (f.location || "").trim() || null,
+      link: (f.link || "").trim() || null, event_start: null, event_end: null, ...staffPicked(form) };
+    if (row.link && !/^https?:\/\//i.test(row.link)) row.link = "https://" + row.link;
+    if (f.date || f.start) {
+      if (!f.date || !f.start) { toast("Add both the date and the start time, or leave both empty."); return; }
+      const start = new Date(`${f.date}T${f.start}`), end = f.end ? new Date(`${f.date}T${f.end}`) : null;
+      if (isNaN(start)) { toast("Check the date and start time."); return; }
+      if (end && end < start) { toast("The end time is before the start time."); return; }
+      row.event_start = start.toISOString(); row.event_end = end ? end.toISOString() : null;
+    } else if (row.kind === "replacement" || row.kind === "cancelled") { toast("Add the date and time of the class."); return; }
+    const editing = b.editing;
+    const { error } = editing ? await sb.from("staff_posts").update(row).eq("id", editing) : await sb.from("staff_posts").insert(row);
+    if (error) { toast(friendly(error)); return; }
+    S.board = null;
+    await refreshStaff(); window.scrollTo(0, 0);
+    toast(editing ? "Changes saved" : "Posted to " + staffAudienceText(row).replace(/^All students$/, "all students"));
+  },
+  "add-staff": async (f) => {
+    const email = (f.email || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Enter the staff member's email."); return; }
+    if (!(f.name || "").trim()) { toast("Enter their name as students should see it."); return; }
+    const { error } = await sb.from("staff").upsert({ email, name: f.name.trim(), role: f.role || null, school: f.school || null });
+    if (error) { toast(friendly(error)); return; }
+    await loadAdmin(); toast(f.name.trim() + " can now post on the staff board");
+  },
   "add-club": async (f) => {
     if (!f.name.trim()) { toast("Give the club a name."); return; }
     if (String(f.fee).trim() === "") { toast("Enter the membership fee. Type 0 only if the club is free."); return; }
@@ -4279,6 +4614,14 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", async (e) => {
   const el = e.target;
   const byId = (id) => document.getElementById(id);
+  if (el.form && el.form.id === "sb-form") {                   // staff board: majors and minors follow the ticked schools
+    if (el.name === "sb_school") {
+      const form = el.form, all = (n) => [...form.querySelectorAll(`input[name=${n}]:checked`)].map((b) => b.value);
+      byId("sb-courses").innerHTML = staffCoursesHtml(all("sb_school"), { major: all("sb_major"), minor: all("sb_minor") });
+    }
+    if (/^sb_/.test(el.name)) updateReach();
+    return;
+  }
   if (el.dataset && el.dataset.cvEx && S.cv) {                // tick or untick a club, event or certificate for the CV
     const k = el.dataset.cvEx, set = new Set(S.cv.excluded);
     if (el.checked) set.delete(k); else set.add(k);
